@@ -1,0 +1,3399 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎀 小朋友集章卡</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#ff6ea9" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    body {
+      background-color: #ffe6f0;
+      background-image: radial-gradient(#ffc2dc 2.5px, transparent 2.5px);
+      background-size: 24px 24px;
+      color: #2c2033;
+      min-height: 100vh;
+      padding: 16px 12px 92px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* box */
+    .card {
+      background: #fff8fb;
+      border: 2.5px solid #2c2033;
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 4px 4px 0 #2c2033;
+    }
+
+    /* button */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 15px;
+      border-radius: 14px;
+      border: 2px solid #2c2033;
+      background: #ffffff;
+      color: #2c2033;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 #2c2033;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 #2c2033;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: 2px 2px 0 #2c2033;
+    }
+
+    .btn-pink {
+      background: #ff6ea9;
+      color: #ffffff;
+    }
+
+    .btn-dark {
+      background: #1e1624;
+      color: #ff9ecb;
+    }
+
+    .btn-green {
+      background: #28a745;
+      color: #ffffff;
+    }
+
+    .btn-red {
+      background: #ff4d6d;
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* ===== 表單輸入框 ===== */
+    .input-group {
+      text-align: left;
+      margin-bottom: 12px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 5px;
+      color: #2c2033;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="date"],
+    input[type="time"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid #2c2033;
+      background: #ffffff;
+      color: #2c2033;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: #ff6ea9;
+    }
+
+    .msg-textarea {
+      width: 100%;
+      height: 82px;
+      resize: none;
+      overflow-y: auto;
+      line-height: 1.45;
+      display: block;
+    }
+
+    .decline-textarea {
+      width: 100%;
+      height: 76px;
+      resize: none;
+      overflow-y: auto;
+      line-height: 1.45;
+      display: block;
+    }
+
+    .datetime-row {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 8px;
+    }
+
+    .qty-stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-stepper input[type="number"] {
+      text-align: center;
+      font-weight: 900;
+      font-size: 16px;
+      padding: 8px;
+    }
+
+    .qty-btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      flex-shrink: 0;
+      font-size: 18px;
+    }
+
+    .pw-wrap {
+      position: relative;
+    }
+
+    .pw-wrap input {
+      padding-right: 42px;
+    }
+
+    .pw-toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 4px;
+      line-height: 1;
+    }
+
+    .err-msg {
+      color: #d90429;
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 8px;
+      min-height: 16px;
+      text-align: center;
+    }
+
+    /* 通知 */
+    .phone-toast {
+      position: fixed;
+      top: -130px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 92%;
+      max-width: 420px;
+      background: rgba(30, 22, 36, 0.96);
+      color: #ffffff;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 2px solid #ff6ea9;
+      box-shadow: 0 10px 25px rgba(44, 32, 51, 0.28);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+      transition: top 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .phone-toast.show {
+      top: 16px;
+    }
+
+    .phone-toast-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .phone-toast-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #ff9ecb;
+    }
+
+    .phone-toast-desc {
+      font-size: 13px;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .mini-alert {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e1624;
+      color: #ff9ecb;
+      border: 2px solid #ff6ea9;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(44, 32, 51, 0.25);
+      z-index: 9950;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-alert.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== 登入畫面 ===== */
+    .login-box {
+      width: 100%;
+      max-width: 400px;
+      margin: 36px auto 0;
+      text-align: center;
+      padding: 24px 20px;
+    }
+
+    .login-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: #ff9ecb;
+      margin-bottom: 20px;
+    }
+
+    .divider {
+      margin: 18px 0 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #7c6f82;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1.5px;
+      background: #e5c6d5;
+    }
+
+    /* ===== 頂部列與區塊標頭 ===== */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .role-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 2px solid #2c2033;
+      font-size: 12px;
+      font-weight: 800;
+      background: #1e1624;
+      color: #ff9ecb;
+      box-shadow: 2px 2px 0 #2c2033;
+    }
+
+    .role-badge.gf {
+      background: #ff9ecb;
+      color: #2c2033;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #7c6f82;
+    }
+
+    .stamp-count {
+      font-size: 14px;
+      font-weight: 900;
+      color: #d94682;
+      background: #ffe0ee;
+      padding: 4px 10px;
+      border-radius: 12px;
+      border: 2px solid #2c2033;
+    }
+
+    /* ===== 2x5 集章格子 ===== */
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .stamp-slot {
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 2.5px dashed #c29bb0;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .stamp-slot .num {
+      font-size: 15px;
+      font-weight: 800;
+      color: #c29bb0;
+    }
+
+    .stamp-slot.filled {
+      border: 2.5px solid #2c2033;
+      background: #ffe6f0;
+      color: #ffe6f0;
+    }
+
+    .stamp-slot.filled.newly-added {
+      animation: popIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .stamp-slot.filled .mark {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .stamp-slot.filled .num-small {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 2px;
+      color: #c29bb0;
+    }
+
+    .stamp-slot.tenth-preview:not(.filled) {
+      border-color: #ff6ea9;
+      background: #fff0f6;
+    }
+
+    .preview-wish {
+      font-size: 15px;
+      font-weight: 800;
+      color: rgba(217, 70, 130, 0.55);
+      line-height: 1.15;
+      word-break: break-all;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.45); }
+      65% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+
+    .reward-banner {
+      background: linear-gradient(135deg, #ffe0ee, #fff8fb);
+      border: 2.5px solid #ff6ea9;
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .reward-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .admin-panel {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      margin-top: 6px;
+      border-top: 2px dashed #e5c6d5;
+    }
+
+    .guest-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      margin-top: 6px;
+      border-top: 2px dashed #e5c6d5;
+    }
+
+    .pending-badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: #856404;
+      background: #fff3cd;
+      border: 1.5px solid #2c2033;
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    /* ===== 加章申請與駁回記錄 ===== */
+    .request-item {
+      background: #ffffff;
+      border: 2px solid #2c2033;
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      box-shadow: 2px 2px 0 #2c2033;
+      user-select: none;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .request-item.pressing {
+      transform: scale(0.98);
+      background: #fff0f6;
+    }
+
+    .request-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .request-item-reason {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #2c2033;
+      word-break: break-word;
+      margin-bottom: 8px;
+    }
+
+    .request-item-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .rejected-section {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1.5px dashed #e5c6d5;
+    }
+
+    .rejected-toggle-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fff0f6;
+      border: 2px solid #2c2033;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #7c3f58;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 2px 2px 0 #2c2033;
+    }
+
+    .rejected-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rejected-item {
+      background: #ffffff;
+      border: 1.5px solid #c29bb0;
+      border-left: 4px solid #ff4d6d;
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+    }
+
+    .rejected-reason-box {
+      margin-top: 5px;
+      padding: 5px 8px;
+      background: #fff5f7;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #8f2d45;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    /* ===== 願望清單 ===== */
+    .flex-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .wish-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 2px solid #2c2033;
+      border-radius: 13px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      box-shadow: 2px 2px 0 #2c2033;
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-y;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .wish-item.pressing {
+      transform: scale(0.98);
+      background: #fff0f6;
+    }
+
+    .wish-item.dragging {
+      opacity: 0.55;
+      background: #fff0f6;
+      transform: scale(1.02);
+    }
+
+    .wish-item.drag-over {
+      border-style: dashed;
+      border-color: #ff6ea9;
+      background: #ffe6f0;
+    }
+
+    .wish-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .drag-handle {
+      color: #9e8da8;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 2px 4px;
+      cursor: grab;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    .wish-rank {
+      min-width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #1e1624;
+      color: #ff9ecb;
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .wish-rank.first {
+      background: #ff6ea9;
+      color: #ffffff;
+    }
+
+    .wish-text-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .wish-text {
+      font-size: 14px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .wish-detail {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #7c6f82;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .wish-btns {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* ===== 右下角固定浮動悄悄話留言板 ===== */
+    .floating-msg-board {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      width: 320px;
+      max-width: calc(100vw - 28px);
+      max-height: 70vh;
+      z-index: 900;
+      display: flex;
+      flex-direction: column;
+      background: #fff8fb;
+      border: 2.5px solid #2c2033;
+      border-radius: 20px;
+      padding: 12px 14px;
+      box-shadow: 4px 4px 0 #2c2033;
+    }
+
+    .floating-msg-board.collapsed {
+      width: auto;
+      max-height: none;
+      padding: 8px 12px;
+      border-radius: 999px;
+    }
+
+    .floating-msg-board.collapsed .floating-msg-header {
+      margin-bottom: 0;
+    }
+
+    .floating-msg-board.collapsed .floating-msg-body {
+      display: none !important;
+    }
+
+    .floating-msg-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .floating-msg-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .floating-msg-list {
+      margin-top: 10px;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 60px;
+      padding-right: 2px;
+    }
+
+    .floating-toggle-btn {
+      padding: 4px 9px;
+      font-size: 11px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mode-option {
+      flex: 1;
+      padding: 7px 6px;
+      border-radius: 11px;
+      border: 2px solid #2c2033;
+      background: #ffffff;
+      color: #2c2033;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .mode-option.active {
+      background: #1e1624;
+      color: #ff9ecb;
+    }
+
+    .msg-item {
+      background: #ffffff;
+      border: 2px solid #2c2033;
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 8px;
+      box-shadow: 2px 2px 0 #2c2033;
+      transition: transform 0.15s ease, background 0.15s ease;
+      user-select: none;
+    }
+
+    .msg-item.pressing {
+      transform: scale(0.98);
+      background: #fff0f6;
+    }
+
+    .msg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+
+    .msg-author-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .author-badge {
+      font-size: 12px;
+      font-weight: 900;
+      color: #d94682;
+    }
+
+    .author-badge.bf {
+      color: #1e1624;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.5px solid #2c2033;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .tag-in {
+      background: #ffe0ee;
+      color: #d94682;
+    }
+
+    .tag-out {
+      background: #ede4fa;
+      color: #6b3fa0;
+    }
+
+    .tag-wait {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .tag-done {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .msg-time {
+      font-size: 11px;
+      color: #7c6f82;
+      font-weight: 600;
+    }
+
+    .msg-body {
+      font-size: 13.5px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .replies-box {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1.5px dashed #e5c6d5;
+    }
+
+    .reply-item {
+      background: #fff5f9;
+      border-left: 3.5px solid #ff6ea9;
+      padding: 6px 9px;
+      border-radius: 8px;
+      margin-bottom: 5px;
+      font-size: 12.5px;
+      transition: transform 0.15s ease, background 0.15s ease;
+      user-select: none;
+    }
+
+    .reply-item.pressing {
+      transform: scale(0.97);
+      background: #ffd9e8;
+    }
+
+    .reply-meta {
+      font-size: 11px;
+      font-weight: 800;
+      color: #d94682;
+      margin-bottom: 2px;
+    }
+
+    .reply-meta.bf {
+      color: #1e1624;
+    }
+
+    .reply-form {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .reply-form input {
+      padding: 6px 9px;
+      font-size: 12.5px;
+    }
+
+    /* ===== 集章與換領記錄 ===== */
+    .history-item {
+      background: #ffffff;
+      border: 2px solid #2c2033;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 9px;
+      box-shadow: 2px 2px 0 #2c2033;
+      user-select: none;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .history-item.pressing {
+      transform: scale(0.98);
+      background: #fff0f6;
+    }
+
+    .history-toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .history-chevron-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid #e5c6d5;
+      background: #fff5f9;
+      color: #7c6f82;
+      font-size: 11px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.15s ease;
+    }
+
+    .history-chevron-btn.open {
+      transform: rotate(180deg);
+      background: #ffe0ee;
+      border-color: #ff6ea9;
+      color: #d94682;
+    }
+
+    .stamp-log-dropdown {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1.5px dashed #e5c6d5;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stamp-log-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: #fff5f9;
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 12px;
+      user-select: none;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .stamp-log-row.admin-editable {
+      cursor: pointer;
+    }
+
+    .stamp-log-row.pressing {
+      transform: scale(0.98);
+      background: #ffd9e8;
+      border-color: #ff6ea9;
+    }
+
+    .stamp-log-num {
+      background: #1e1624;
+      color: #ff9ecb;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .stamp-log-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .stamp-log-time {
+      font-size: 11px;
+      color: #7c6f82;
+      font-weight: 700;
+    }
+
+    .stamp-log-reason {
+      font-size: 12.5px;
+      color: #2c2033;
+      font-weight: 700;
+      word-break: break-word;
+      margin-top: 1px;
+    }
+
+    .history-hint {
+      font-size: 11px;
+      font-weight: 700;
+      color: #9e8da8;
+    }
+
+    .history-gift-detail {
+      font-size: 11px;
+      color: #7c6f82;
+      font-weight: 700;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #9e8da8;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 14px 0;
+    }
+
+    /* ===== 彈窗 Modal（強制隱藏時不攔截任何點擊） ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 22, 36, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9800;
+    }
+
+    .modal-backdrop.hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 370px;
+      background: #fff8fb;
+      border: 2.5px solid #2c2033;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 5px 5px 0 #2c2033;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 900;
+      margin-bottom: 6px;
+      color: #2c2033;
+    }
+
+    .modal-desc {
+      font-size: 12.5px;
+      color: #7c6f82;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .status-choice-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .status-choice-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 2px solid #2c2033;
+      background: #ffffff;
+      color: #2c2033;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .status-choice-btn.active {
+      background: #1e1624;
+      color: #ff9ecb;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 通知 -->
+  <div id="phoneToast" class="phone-toast">
+    <div class="phone-toast-icon">🎀</div>
+    <div>
+      <div id="toastTitle" class="phone-toast-title">集章通知</div>
+      <div id="toastDesc" class="phone-toast-desc">🎉 已經集滿 10 個章啦！</div>
+    </div>
+  </div>
+
+  <!-- 底部迷你提示 -->
+  <div id="miniAlert" class="mini-alert"></div>
+
+  <!-- 1. 登入畫面 -->
+  <div id="loginView" class="card login-box">
+    <h1 class="login-title">🎀 小朋友集章卡</h1>
+
+    <button type="button" id="guestLoginBtn" class="btn btn-pink btn-full">🎀 小朋友進入</button>
+
+    <div class="divider">或 管理員登入</div>
+
+    <div class="input-group">
+      <label for="adminPassword">管理員密碼</label>
+      <div class="pw-wrap">
+        <input type="password" id="adminPassword" placeholder="輸入密碼" autocomplete="current-password" />
+        <button type="button" id="togglePwBtn" class="pw-toggle" title="顯示/隱藏密碼">🔒</button>
+      </div>
+    </div>
+
+    <button type="button" id="adminLoginBtn" class="btn btn-dark btn-full">管理員登入</button>
+    <div id="loginError" class="err-msg"></div>
+  </div>
+
+  <!-- 2. 主應用畫面 -->
+  <div id="appView" class="container hidden">
+    <div class="topbar">
+      <span id="roleBadge" class="role-badge gf">🎀 小朋友</span>
+      <button type="button" id="logoutBtn" class="btn btn-sm">登出 / 切換身份</button>
+    </div>
+
+    <!-- 3. 本期集章卡區塊 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🤍 本期集章卡</div>
+        <div class="stamp-count"><span id="stampCountText">1</span> / 10</div>
+      </div>
+
+      <div id="stampGrid" class="stamp-grid"></div>
+
+      <!-- 滿 10 個自動換領 -->
+      <div id="rewardBanner" class="reward-banner hidden">
+        <div style="font-weight:900; font-size:15px;">🎉 已經集滿 10 個章啦！</div>
+        <div style="font-size:12px; color:#7c6f82; margin-top:4px;">留空送出自動設為「⏳ 後補」，填寫禮物則自動設為「🎀 未換領」</div>
+        <div class="flex-row" style="margin-top:10px;">
+          <input type="text" id="giftInput" placeholder="輸入想要的禮物（可留空後補）" />
+        </div>
+        <div class="reward-actions">
+          <button type="button" id="submitGiftBtn" class="btn btn-pink btn-sm">🎀 送出換領</button>
+        </div>
+      </div>
+
+      <!-- 管理員控制列（無減章按鈕） -->
+      <div id="adminPanel" class="admin-panel hidden">
+        <button type="button" id="addStampBtn" class="btn btn-pink">＋ 加章</button>
+        <button type="button" id="resetAllBtn" class="btn btn-red btn-sm" style="margin-left:auto;">重置全部</button>
+      </div>
+
+      <!-- 小朋友申請加章列 -->
+      <div id="guestRequestPanel" class="guest-panel hidden">
+        <button type="button" id="openRequestStampBtn" class="btn btn-pink">申請加章</button>
+        <span id="guestPendingBadge" class="pending-badge hidden">待審核：0 筆</span>
+      </div>
+    </div>
+
+    <!-- 小朋友專用：我的加章申請（永遠顯示框架） -->
+    <div id="guestRequestsCard" class="card hidden">
+      <div class="card-header">
+        <div class="card-title">📩 加章申請（待審核）</div>
+        <span id="guestPendingCount" class="pending-badge">0 筆</span>
+      </div>
+      <div class="history-hint" style="margin-top:-6px; margin-bottom:8px;">長按待審核申請可更改數量與理由</div>
+      <div id="guestRequestsList"></div>
+      <div id="guestRejectedSection" class="rejected-section"></div>
+    </div>
+
+    <!-- 姐姐專用：待審核的加章申請（永遠顯示框架） -->
+    <div id="adminRequestsCard" class="card hidden">
+      <div class="card-header">
+        <div class="card-title">📩 待審核的加章申請</div>
+        <span id="adminPendingCount" class="pending-badge">0 筆</span>
+      </div>
+      <div id="adminRequestsList"></div>
+      <div id="adminRejectedSection" class="rejected-section"></div>
+    </div>
+
+    <!-- 4. 禮物願望清單 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">✨ 禮物願望清單</div>
+        <div class="history-hint">長按可編輯</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+        <div class="flex-row">
+          <input type="text" id="wishInput" placeholder="禮物..." />
+          <button type="button" id="addWishBtn" class="btn btn-pink btn-sm" style="white-space:nowrap;">新增</button>
+        </div>
+        <input type="text" id="wishDetailInput" placeholder="詳細（選填：品牌、顏色、口味、色號等）" />
+      </div>
+      <div id="wishList"></div>
+    </div>
+
+    <!-- 5. 集章與換領記錄 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🗂 集章與換領記錄</div>
+        <div class="history-hint">未換領記錄長按可編輯禮物</div>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- ===== 右下角固定浮動：悄悄話留言板（預設收合不遮擋主畫面按鈕） ===== -->
+  <div id="floatingMsgBoard" class="floating-msg-board collapsed hidden">
+    <div class="floating-msg-header" id="floatingMsgHeader">
+      <div class="card-title" style="font-size:14px; margin:0;">
+        <span>💌 悄悄話留言板</span>
+      </div>
+      <button type="button" id="toggleMsgBoardBtn" class="btn btn-sm btn-pink floating-toggle-btn">展開</button>
+    </div>
+
+    <div id="floatingMsgBody" class="floating-msg-body">
+      <div class="header-sub" style="margin-top:-6px; margin-bottom:8px;">秘密發放，無通知</div>
+
+      <div class="mode-switch">
+        <div id="modeInBtn" class="mode-option active">💌 網站內交流</div>
+        <div id="modeOutBtn" class="mode-option">💬 將於網站外回應</div>
+      </div>
+
+      <textarea id="msgInput" class="msg-textarea" placeholder="寫下你想說的話..."></textarea>
+      <div style="text-align:right; margin-top:8px;">
+        <button type="button" id="sendMsgBtn" class="btn btn-dark btn-sm">送出留言</button>
+      </div>
+
+      <div id="msgList" class="floating-msg-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== Modal：管理員批次加章（1–10 個） ===== -->
+  <div id="addStampModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-title">🤍 新增集章</div>
+      <div class="modal-desc">可一次新增 1 至 10 個印章。</div>
+
+      <div class="input-group">
+        <label for="addStampQtyInput">數量（1 – 10 個）</label>
+        <div class="qty-stepper">
+          <button type="button" id="qtyMinusBtn" class="btn qty-btn">－</button>
+          <input type="number" id="addStampQtyInput" min="1" max="10" value="1" />
+          <button type="button" id="qtyPlusBtn" class="btn qty-btn">＋</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>日期與時間</label>
+        <div class="datetime-row">
+          <input type="date" id="addStampDateInput" />
+          <input type="time" id="addStampTimeInput" />
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="addStampReasonInput">原因（選填）</label>
+        <input type="text" id="addStampReasonInput" placeholder="輸入加章原因（可留空）" />
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="cancelAddStampBtn" class="btn btn-sm">取消</button>
+        <button type="button" id="confirmAddStampBtn" class="btn btn-sm btn-pink">確認加章</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal：小朋友申請加章 ===== -->
+  <div id="requestStampModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-title">🤲🏻 申請加章</div>
+      <div id="requestStampTimeLabel" class="modal-desc">申請時間：--</div>
+      <div class="input-group">
+        <label for="requestStampQtyInput">申請數量（1 – 10 個）</label>
+        <div class="qty-stepper">
+          <button type="button" id="reqQtyMinusBtn" class="btn qty-btn">－</button>
+          <input type="number" id="requestStampQtyInput" min="1" max="10" value="1" />
+          <button type="button" id="reqQtyPlusBtn" class="btn qty-btn">＋</button>
+        </div>
+      </div>
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="requestStampReasonInput">原因（申請理由）</label>
+        <input type="text" id="requestStampReasonInput" placeholder="做完學習目標；最近有乖；太耐冇加..." />
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancelRequestStampBtn" class="btn btn-sm">取消</button>
+        <button type="button" id="submitRequestStampBtn" class="btn btn-sm btn-pink">送出申請</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal：小朋友長按編輯申請 ===== -->
+  <div id="editRequestModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-title">✏️ 編輯加章申請</div>
+      <div class="modal-desc">可修改申請數量（1 – 10 個）與申請理由。</div>
+      <div class="input-group">
+        <label for="editRequestQtyInput">申請數量（1 – 10 個）</label>
+        <div class="qty-stepper">
+          <button type="button" id="editReqQtyMinusBtn" class="btn qty-btn">－</button>
+          <input type="number" id="editRequestQtyInput" min="1" max="10" value="1" />
+          <button type="button" id="editReqQtyPlusBtn" class="btn qty-btn">＋</button>
+        </div>
+      </div>
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="editRequestReasonInput">原因（申請理由）</label>
+        <input type="text" id="editRequestReasonInput" placeholder="輸入申請理由..." />
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancelEditRequestBtn" class="btn btn-sm">取消</button>
+        <button type="button" id="saveEditRequestBtn" class="btn btn-sm btn-pink">儲存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal：姐姐駁回申請（選填原因） ===== -->
+  <div id="rejectRequestModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-title">❌ 駁回加章申請</div>
+      <div id="rejectRequestSummary" class="modal-desc">確定要駁回這筆申請嗎？</div>
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="rejectReasonInput">駁回原因（選填）</label>
+        <textarea id="rejectReasonInput" class="decline-textarea" placeholder="輸入駁回原因（可留空）"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancelRejectRequestBtn" class="btn btn-sm">取消</button>
+        <button type="button" id="confirmRejectRequestBtn" class="btn btn-sm btn-red">確認駁回</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal：審核批准申請 ===== -->
+  <div id="approveRequestModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-title">✅ 批准加章申請</div>
+      <div class="modal-desc"></div>
+      <div class="input-group">
+        <label for="approveQtyInput">加章數量（1 – 10 個）</label>
+        <div class="qty-stepper">
+          <button type="button" id="approveQtyMinusBtn" class="btn qty-btn">－</button>
+          <input type="number" id="approveQtyInput" min="1" max="10" value="1" />
+          <button type="button" id="approveQtyPlusBtn" class="btn qty-btn">＋</button>
+        </div>
+      </div>
+      <div class="input-group">
+        <label>日期與時間</label>
+        <div class="datetime-row">
+          <input type="date" id="approveDateInput" />
+          <input type="time" id="approveTimeInput" />
+        </div>
+      </div>
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="approveReasonInput">原因</label>
+        <input type="text" id="approveReasonInput" placeholder="輸入原因（可留空）" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancelApproveRequestBtn" class="btn btn-sm">取消</button>
+        <button type="button" id="confirmApproveRequestBtn" class="btn btn-sm btn-green">確認批准並加章</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal：長按編輯或刪除單筆集章明細 ===== -->
+  <div id="editStampLogModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div id="editStampLogTitle" class="modal-title">✏️ 編輯集章資料</div>
+
+      <div class="input-group">
+        <label>日期與時間</label>
+        <div class="datetime-row">
+          <input type="date" id="editLogDateInput" />
+          <input type="time" id="editLogTimeInput" />
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="editLogReasonInput">原因（選填）</label>
+        <input type="text" id="editLogReasonInput" placeholder="輸入原因（可留空）" />
+      </div>
+
+      <div class="modal-actions" style="justify-content:space-between;">
+        <button type="button" id="deleteStampLogBtn" class="btn btn-sm btn-red">🗑️ 刪除集章</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button type="button" id="cancelEditLogBtn" class="btn btn-sm">取消</button>
+          <button type="button" id="saveEditLogBtn" class="btn btn-sm btn-pink">儲存修改</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal：通用確認刪除 / 重置 ===== -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div id="confirmModalTitle" class="modal-title">🗑️ 確認刪除？</div>
+      <div id="confirmModalDesc" class="modal-desc">確認後將無法復原。</div>
+      <div class="modal-actions">
+        <button type="button" id="cancelConfirmBtn" class="btn btn-sm">取消</button>
+        <button type="button" id="okConfirmBtn" class="btn btn-sm btn-red">確認刪除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal：長按編輯換領記錄 ===== -->
+  <div id="historyEditModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div id="historyEditTitle" class="modal-title">✏️ 編輯換領記錄</div>
+      <div class="input-group">
+        <label for="editGiftInput">更改禮物</label>
+        <input type="text" id="editGiftInput" placeholder="輸入禮物（留空自動設為後補）" />
+      </div>
+      <div class="input-group">
+        <label for="editGiftDetailInput">詳細資訊（選填：品牌、顏色、口味、色號等）</label>
+        <input type="text" id="editGiftDetailInput" placeholder="輸入詳細資訊（可留空）" />
+      </div>
+
+      <div id="editStatusSection" class="input-group hidden">
+        <label>換領狀態</label>
+        <div class="status-choice-group">
+          <button type="button" id="statusUnredeemedBtn" class="status-choice-btn active">未換領</button>
+          <button type="button" id="statusDoneBtn" class="status-choice-btn">已換領</button>
+        </div>
+      </div>
+
+      <div class="modal-actions" style="justify-content:space-between;">
+        <button type="button" id="deleteHistoryBtn" class="btn btn-sm btn-red hidden">🗑️ 刪除記錄</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button type="button" id="cancelHistoryEditBtn" class="btn btn-sm">取消</button>
+          <button type="button" id="saveHistoryEditBtn" class="btn btn-sm btn-pink">儲存修改</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal：長按編輯願望清單 ===== -->
+  <div id="wishEditModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-title">✨ 編輯願望項目</div>
+      <div class="input-group">
+        <label for="editWishNameInput">禮物</label>
+        <input type="text" id="editWishNameInput" placeholder="輸入禮物" />
+      </div>
+      <div class="input-group" style="margin-bottom:0;">
+        <label for="editWishDetailInput">詳細資訊（選填：品牌、顏色、口味、色號等）</label>
+        <input type="text" id="editWishDetailInput" placeholder="輸入詳細資訊（可留空）" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancelWishEditBtn" class="btn btn-sm">取消</button>
+        <button type="button" id="saveWishEditBtn" class="btn btn-sm btn-pink">儲存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var ADMIN_PASS = "Lam090323";
+      var STORAGE_KEY = "puppy_stamp_card_clean_v1";
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function on(id, evt, fn) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener(evt, fn);
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function getNowDateInput() {
+        var d = new Date();
+        return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+      }
+
+      function getNowTimeInput() {
+        var d = new Date();
+        return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+
+      function formatDateTimeDisplay(dateStr, timeStr) {
+        var cleanDate = (dateStr || getNowDateInput()).replace(/-/g, "/");
+        var cleanTime = timeStr || getNowTimeInput();
+        return cleanDate + " " + cleanTime;
+      }
+
+      function parseDisplayDateTime(str) {
+        var s = String(str || "").trim();
+        var match = s.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\s+(\d{1,2}):(\d{1,2})/);
+        if (!match) {
+          return { date: getNowDateInput(), time: getNowTimeInput() };
+        }
+        return {
+          date: match[1] + "-" + pad2(match[2]) + "-" + pad2(match[3]),
+          time: pad2(match[4]) + ":" + pad2(match[5])
+        };
+      }
+
+      function nowStr() {
+        return formatDateTimeDisplay(getNowDateInput(), getNowTimeInput());
+      }
+
+      function isFutureDateTime(dateStr, timeStr) {
+        var cleanDate = dateStr || getNowDateInput();
+        var cleanTime = timeStr || getNowTimeInput();
+        var dp = cleanDate.split("-");
+        var tp = cleanTime.split(":");
+        if (dp.length !== 3 || tp.length < 2) return false;
+        var chosen = new Date(
+          Number(dp[0]),
+          Number(dp[1]) - 1,
+          Number(dp[2]),
+          Number(tp[0]),
+          Number(tp[1]),
+          0,
+          0
+        );
+        return chosen.getTime() > new Date().getTime();
+      }
+
+      function syncDateMax(inputId) {
+        var el = byId(inputId);
+        if (el) el.setAttribute("max", getNowDateInput());
+      }
+
+      function clampCount(val) {
+        var num = parseInt(val, 10);
+        if (isNaN(num) || num < 1) return 1;
+        if (num > 10) return 10;
+        return num;
+      }
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function hasRealGiftName(gift) {
+        var trimmed = String(gift || "").trim();
+        return !!(trimmed && trimmed !== "（後補禮物）" && trimmed !== "（選擇後補禮物）");
+      }
+
+      function parseGiftToWish(giftStr) {
+        var s = String(giftStr || "").trim();
+        var match = s.match(/^(.+?)（([^（）]+)）$/);
+        if (match) {
+          return { name: match[1].trim(), detail: match[2].trim() };
+        }
+        return { name: s, detail: "" };
+      }
+
+      function normalizeWish(w) {
+        if (w && typeof w === "object") {
+          return {
+            name: String(w.name || "").trim(),
+            detail: String(w.detail || "").trim()
+          };
+        }
+        return parseGiftToWish(w);
+      }
+
+      function formatWishGift(wishObj) {
+        var w = normalizeWish(wishObj);
+        if (!w.name) return "";
+        return w.detail ? (w.name + "（" + w.detail + "）") : w.name;
+      }
+
+      function normalizeAuthor(author, role) {
+        if (role === "bf" || author === "姐姐" || author === "管理員" || author === "男友") return "姐姐";
+        return "小朋友";
+      }
+
+      function renumberStampLogs(logs) {
+        if (!Array.isArray(logs)) return [];
+        return logs.map(function (entry, idx) {
+          return {
+            num: idx + 1,
+            time: entry.time || nowStr(),
+            reason: entry.reason || ""
+          };
+        });
+      }
+
+      function defaultState() {
+        return {
+          stamps: 1,
+          currentStampLogs: [
+            { num: 1, time: nowStr(), reason: "初始贈送" }
+          ],
+          wishes: [],
+          messages: [],
+          history: [],
+          stampRequests: [],
+          rejectedRequests: []
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          var data = JSON.parse(raw);
+          var logs = Array.isArray(data.currentStampLogs) ? renumberStampLogs(data.currentStampLogs) : [];
+          var stamps = typeof data.stamps === "number" ? Math.max(0, Math.min(10, data.stamps)) : logs.length;
+          if (stamps > 0 && logs.length === 0) {
+            logs = [{ num: 1, time: nowStr(), reason: "初始贈送" }];
+          }
+          var wishes = Array.isArray(data.wishes)
+            ? data.wishes.map(normalizeWish).filter(function (w) { return w.name; })
+            : [];
+          var history = Array.isArray(data.history) ? data.history.map(function (h) {
+            var rawGift = h.gift || "（後補禮物）";
+            var rawDetail = typeof h.giftDetail === "string" ? h.giftDetail.trim() : "";
+            var isDeferred = !hasRealGiftName(rawGift);
+            var finalName = "（後補禮物）";
+            var finalDetail = "";
+            if (!isDeferred) {
+              if (rawDetail) {
+                finalName = String(rawGift).trim();
+                finalDetail = rawDetail;
+              } else {
+                var parsedOld = parseGiftToWish(rawGift);
+                finalName = parsedOld.name;
+                finalDetail = parsedOld.detail;
+              }
+            }
+            var statusVal = h.status === "done"
+              ? "done"
+              : (isDeferred ? "deferred" : "unredeemed");
+            return {
+              id: h.id,
+              gift: finalName,
+              giftDetail: finalDetail,
+              status: statusVal,
+              createdAt: h.createdAt || nowStr(),
+              completedAt: statusVal === "done" ? (h.completedAt || null) : null,
+              stampLogs: renumberStampLogs(h.stampLogs)
+            };
+          }) : [];
+          return {
+            stamps: logs.length > 0 ? Math.min(10, logs.length) : stamps,
+            currentStampLogs: logs,
+            wishes: wishes,
+            messages: Array.isArray(data.messages) ? data.messages : [],
+            history: history,
+            stampRequests: Array.isArray(data.stampRequests) ? data.stampRequests : [],
+            rejectedRequests: Array.isArray(data.rejectedRequests) ? data.rejectedRequests : []
+          };
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        if (typeof window.__cloudSaveState === "function") {
+          window.__cloudSaveState(state);
+        }
+      }
+
+      window.__applyCloudState = function (cloudData) {
+        if (!cloudData || typeof cloudData !== "object") return;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));
+        } catch (e) {}
+        state = loadState();
+        if (currentRole) {
+          renderAll();
+        }
+      };
+
+      var state = loadState();
+      var currentRole = null; // "gf" (小朋友) | "bf" (姐姐)
+      var msgMode = "in"; // "in" | "out"
+      var toastTimer = null;
+      var miniAlertTimer = null;
+      var confirmCallback = null;
+      var newlyAddedNums = [];
+      var currentLogsExpanded = false;
+      var expandedHistoryIds = {};
+      var editingHistoryId = null;
+      var editingStatusChoice = "unredeemed";
+      var editingWishIndex = null;
+      var editingLogTarget = null;
+      var dragSourceIndex = null;
+      var pendingRequestTime = "";
+      var approvingRequestId = null;
+      var editingRequestId = null;
+      var rejectingRequestId = null;
+      var rejectedExpanded = false;
+      var msgBoardCollapsed = true;
+
+      /* ===== 通知與提示工具 ===== */
+      function showToast(title, desc) {
+        var toast = byId("phoneToast");
+        if (!toast) return;
+        byId("toastTitle").textContent = title;
+        byId("toastDesc").textContent = desc;
+        toast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove("show");
+        }, 4200);
+      }
+
+      function showMiniAlert(text) {
+        var el = byId("miniAlert");
+        if (!el) return;
+        el.textContent = text;
+        el.classList.add("show");
+        if (miniAlertTimer) clearTimeout(miniAlertTimer);
+        miniAlertTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2800);
+      }
+
+      /* ===== 長按手勢輔助 ===== */
+      function attachLongPress(el, enabled, ignoreSelector, onLongPress, stopProp) {
+        if (!enabled || !el) return;
+        var timer = null;
+
+        function shouldIgnore(target) {
+          return ignoreSelector && target && target.closest(ignoreSelector);
+        }
+
+        function start(e) {
+          if (shouldIgnore(e.target)) return;
+          if (stopProp) e.stopPropagation();
+          el.classList.add("pressing");
+          timer = setTimeout(function () {
+            el.classList.remove("pressing");
+            if (navigator.vibrate) {
+              try { navigator.vibrate(30); } catch (err) {}
+            }
+            onLongPress();
+          }, 600);
+        }
+
+        function cancel() {
+          el.classList.remove("pressing");
+          if (timer) {
+            clearTimeout(timer);
+            timer = null;
+          }
+        }
+
+        el.addEventListener("mousedown", start);
+        el.addEventListener("mouseup", cancel);
+        el.addEventListener("mouseleave", cancel);
+        el.addEventListener("touchstart", start, { passive: true });
+        el.addEventListener("touchend", cancel);
+        el.addEventListener("touchmove", cancel);
+        el.addEventListener("touchcancel", cancel);
+      }
+
+      /* ===== 通用確認彈窗 ===== */
+      function openConfirmModal(title, desc, btnText, onConfirm) {
+        byId("confirmModalTitle").textContent = title;
+        byId("confirmModalDesc").textContent = desc;
+        byId("okConfirmBtn").textContent = btnText || "確認";
+        confirmCallback = onConfirm;
+        byId("confirmModal").classList.remove("hidden");
+      }
+
+      function closeConfirmModal() {
+        confirmCallback = null;
+        byId("confirmModal").classList.add("hidden");
+      }
+
+      on("cancelConfirmBtn", "click", closeConfirmModal);
+      on("okConfirmBtn", "click", function () {
+        var cb = confirmCallback;
+        closeConfirmModal();
+        if (typeof cb === "function") cb();
+      });
+      on("confirmModal", "click", function (e) {
+        if (e.target === this) closeConfirmModal();
+      });
+
+      /* ===== 1. 登入控制 ===== */
+      on("guestLoginBtn", "click", function () {
+        currentRole = "gf";
+        enterApp();
+      });
+
+      on("togglePwBtn", "click", function () {
+        var pw = byId("adminPassword");
+        if (pw) pw.type = pw.type === "password" ? "text" : "password";
+      });
+
+      function tryAdminLogin() {
+        var pass = byId("adminPassword").value;
+        var err = byId("loginError");
+        if (pass !== ADMIN_PASS) {
+          err.textContent = "密碼錯誤；小朋友想試密碼改系統？";
+          return;
+        }
+        err.textContent = "";
+        currentRole = "bf";
+        enterApp();
+      }
+
+      on("adminLoginBtn", "click", tryAdminLogin);
+      on("adminPassword", "keydown", function (e) {
+        if (e.key === "Enter") tryAdminLogin();
+      });
+
+      on("logoutBtn", "click", function () {
+        currentRole = null;
+        byId("appView").classList.add("hidden");
+        byId("floatingMsgBoard").classList.add("hidden");
+        byId("loginView").classList.remove("hidden");
+        byId("adminPassword").value = "";
+        byId("loginError").textContent = "";
+      });
+
+      function enterApp() {
+        byId("loginView").classList.add("hidden");
+        byId("appView").classList.remove("hidden");
+        byId("floatingMsgBoard").classList.remove("hidden");
+        var badge = byId("roleBadge");
+        var panel = byId("adminPanel");
+        var guestPanel = byId("guestRequestPanel");
+        if (currentRole === "bf") {
+          badge.textContent = "🤍 姐姐";
+          badge.classList.remove("gf");
+          panel.classList.remove("hidden");
+          guestPanel.classList.add("hidden");
+        } else {
+          badge.textContent = "🎀 小朋友";
+          badge.classList.add("gf");
+          panel.classList.add("hidden");
+          guestPanel.classList.remove("hidden");
+        }
+        syncFloatingMsgBoardUI();
+        renderAll();
+      }
+
+      /* ===== 2. 滿 10 章溢位自動結算與禮物退回 ===== */
+      function isDoneRecord(item) {
+        return !!(item && item.status === "done");
+      }
+
+      function promoteGiftToWishTop(gift, giftDetail) {
+        if (!hasRealGiftName(gift)) return;
+        var parsed = typeof giftDetail === "string" && giftDetail.trim()
+          ? { name: String(gift).trim(), detail: giftDetail.trim() }
+          : parseGiftToWish(gift);
+        if (!parsed.name) return;
+        var cleanFull = formatWishGift(parsed);
+        state.wishes = state.wishes.map(normalizeWish).filter(function (w) {
+          return formatWishGift(w) !== cleanFull;
+        });
+        state.wishes.unshift(parsed);
+      }
+
+      function consumeWishForAutoRedemption() {
+        if (Array.isArray(state.wishes) && state.wishes.length > 0) {
+          var firstWish = normalizeWish(state.wishes[0]);
+          if (firstWish.name) {
+            state.wishes.shift();
+            return { gift: firstWish.name, giftDetail: firstWish.detail || "", status: "unredeemed" };
+          }
+        }
+        return { gift: "（後補禮物）", giftDetail: "", status: "deferred" };
+      }
+
+      function processStampOverflow(addedStartIndex) {
+        var logs = renumberStampLogs(state.currentStampLogs);
+        var autoRedeemedCount = 0;
+
+        while (logs.length >= 10) {
+          var batch = renumberStampLogs(logs.slice(0, 10));
+          logs = renumberStampLogs(logs.slice(10));
+          var reward = consumeWishForAutoRedemption();
+          state.history.unshift({
+            id: Date.now() + autoRedeemedCount + Math.floor(Math.random() * 1000),
+            gift: reward.gift,
+            giftDetail: reward.giftDetail || "",
+            status: reward.status,
+            createdAt: nowStr(),
+            completedAt: null,
+            stampLogs: batch
+          });
+          autoRedeemedCount++;
+        }
+
+        state.currentStampLogs = logs;
+        state.stamps = logs.length;
+
+        newlyAddedNums = [];
+        if (autoRedeemedCount === 0 && typeof addedStartIndex === "number") {
+          for (var i = addedStartIndex + 1; i <= state.stamps; i++) {
+            newlyAddedNums.push(i);
+          }
+        } else if (state.stamps > 0) {
+          for (var j = 1; j <= state.stamps; j++) {
+            newlyAddedNums.push(j);
+          }
+        }
+
+        return autoRedeemedCount;
+      }
+
+      /* ===== 3. 手動換領禮物（若剛好滿 10 個章） ===== */
+      on("submitGiftBtn", "click", function () {
+        var input = byId("giftInput");
+        var raw = input ? input.value.trim() : "";
+        var parsed = parseGiftToWish(raw);
+        var packedLogs = renumberStampLogs(state.currentStampLogs);
+        if (!hasRealGiftName(raw)) {
+          state.history.unshift({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            gift: "（後補禮物）",
+            giftDetail: "",
+            status: "deferred",
+            createdAt: nowStr(),
+            completedAt: null,
+            stampLogs: packedLogs
+          });
+          showMiniAlert("⏳ 未填寫禮物，狀態已自動設為「後補」");
+        } else {
+          state.history.unshift({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            gift: parsed.name,
+            giftDetail: parsed.detail || "",
+            status: "unredeemed",
+            createdAt: nowStr(),
+            completedAt: null,
+            stampLogs: packedLogs
+          });
+          showMiniAlert("🎀 已送出，狀態設為「未換領」");
+        }
+        state.stamps = 0;
+        state.currentStampLogs = [];
+        newlyAddedNums = [];
+        if (input) input.value = "";
+        saveState();
+        renderAll();
+      });
+
+      /* ===== 4. 管理員批次加章 Modal（1–10 個） ===== */
+      function syncAddQty(val) {
+        var input = byId("addStampQtyInput");
+        if (input) input.value = String(clampCount(val));
+      }
+
+      function openAddStampModal() {
+        syncAddQty(1);
+        syncDateMax("addStampDateInput");
+        byId("addStampDateInput").value = getNowDateInput();
+        byId("addStampTimeInput").value = getNowTimeInput();
+        byId("addStampReasonInput").value = "";
+        byId("addStampModal").classList.remove("hidden");
+      }
+
+      function closeAddStampModal() {
+        byId("addStampModal").classList.add("hidden");
+      }
+
+      on("addStampBtn", "click", function () {
+        if (currentRole !== "bf") return;
+        openAddStampModal();
+      });
+      on("qtyMinusBtn", "click", function () {
+        syncAddQty(clampCount(byId("addStampQtyInput").value) - 1);
+      });
+      on("qtyPlusBtn", "click", function () {
+        syncAddQty(clampCount(byId("addStampQtyInput").value) + 1);
+      });
+      on("addStampQtyInput", "change", function () {
+        syncAddQty(this.value);
+      });
+      on("cancelAddStampBtn", "click", closeAddStampModal);
+      on("addStampModal", "click", function (e) {
+        if (e.target === this) closeAddStampModal();
+      });
+
+      on("confirmAddStampBtn", "click", function () {
+        if (currentRole !== "bf") {
+          closeAddStampModal();
+          return;
+        }
+        var count = clampCount(byId("addStampQtyInput").value);
+        var dateVal = byId("addStampDateInput").value || getNowDateInput();
+        var timeVal = byId("addStampTimeInput").value || getNowTimeInput();
+        if (isFutureDateTime(dateVal, timeVal)) {
+          showMiniAlert("⚠️ 章點的日期與時間不可設定為未來時間");
+          showToast("時間設定提醒", "⚠️ 章點的日期與時間不可設定為未來時間");
+          return;
+        }
+        var formattedTime = formatDateTimeDisplay(dateVal, timeVal);
+        var reasonVal = byId("addStampReasonInput").value.trim();
+
+        var existingLogs = renumberStampLogs(state.currentStampLogs);
+        var addedStartIndex = existingLogs.length;
+        for (var i = 0; i < count; i++) {
+          existingLogs.push({
+            num: existingLogs.length + 1,
+            time: formattedTime,
+            reason: reasonVal
+          });
+        }
+
+        state.currentStampLogs = existingLogs;
+        var autoRedeemedCount = processStampOverflow(addedStartIndex);
+
+        saveState();
+        closeAddStampModal();
+        renderAll();
+
+        if (autoRedeemedCount > 0) {
+          showToast("集章通知", "🎉 已經集滿 10 個章啦！已自動記錄至下方，剩餘 " + state.stamps + " / 10 個章");
+          showMiniAlert("已自動結算 " + autoRedeemedCount + " 張滿 10 章卡片");
+        } else {
+          showMiniAlert("🤍 已加 " + count + " 個章（" + state.stamps + " / 10）");
+        }
+      });
+
+      on("addStampReasonInput", "keydown", function (e) {
+        if (e.key === "Enter") byId("confirmAddStampBtn").click();
+      });
+
+      on("resetAllBtn", "click", function () {
+        if (currentRole !== "bf") return;
+        openConfirmModal(
+          "🔄 重置全部資料？",
+          "確定要重置集章卡、願望清單、留言板與所有換領記錄嗎？（集章將回到預設 1）",
+          "確認重置",
+          function () {
+            state = defaultState();
+            currentLogsExpanded = false;
+            expandedHistoryIds = {};
+            newlyAddedNums = [];
+            saveState();
+            renderAll();
+            showMiniAlert("🔄 已重置全部資料");
+          }
+        );
+      });
+
+      /* ===== 5. 小朋友申請加章 & 審核批准 / 駁回 ===== */
+      function syncReqQty(val) {
+        var input = byId("requestStampQtyInput");
+        if (input) input.value = String(clampCount(val));
+      }
+
+      function syncEditReqQty(val) {
+        var input = byId("editRequestQtyInput");
+        if (input) input.value = String(clampCount(val));
+      }
+
+      function syncApproveQty(val) {
+        var input = byId("approveQtyInput");
+        if (input) input.value = String(clampCount(val));
+      }
+
+      function openRequestStampModal() {
+        pendingRequestTime = nowStr();
+        byId("requestStampTimeLabel").textContent = "申請時間：" + pendingRequestTime;
+        syncReqQty(1);
+        byId("requestStampReasonInput").value = "";
+        byId("requestStampModal").classList.remove("hidden");
+      }
+
+      function closeRequestStampModal() {
+        byId("requestStampModal").classList.add("hidden");
+      }
+
+      on("openRequestStampBtn", "click", openRequestStampModal);
+      on("reqQtyMinusBtn", "click", function () {
+        syncReqQty(clampCount(byId("requestStampQtyInput").value) - 1);
+      });
+      on("reqQtyPlusBtn", "click", function () {
+        syncReqQty(clampCount(byId("requestStampQtyInput").value) + 1);
+      });
+      on("requestStampQtyInput", "change", function () {
+        syncReqQty(this.value);
+      });
+      on("cancelRequestStampBtn", "click", closeRequestStampModal);
+      on("requestStampModal", "click", function (e) {
+        if (e.target === this) closeRequestStampModal();
+      });
+
+      on("submitRequestStampBtn", "click", function () {
+        var count = clampCount(byId("requestStampQtyInput").value);
+        var reason = byId("requestStampReasonInput").value.trim();
+        if (!reason) {
+          showMiniAlert("請先填寫申請理由 🎀");
+          return;
+        }
+        if (!Array.isArray(state.stampRequests)) state.stampRequests = [];
+        state.stampRequests.push({
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          count: count,
+          time: pendingRequestTime || nowStr(),
+          reason: reason
+        });
+        saveState();
+        closeRequestStampModal();
+        renderAll();
+        showMiniAlert("已送出加章申請，等待審核 🎀");
+      });
+
+      on("requestStampReasonInput", "keydown", function (e) {
+        if (e.key === "Enter") byId("submitRequestStampBtn").click();
+      });
+
+      function openEditRequestModal(req) {
+        editingRequestId = req.id;
+        syncEditReqQty(req.count || 1);
+        byId("editRequestReasonInput").value = req.reason || "";
+        byId("editRequestModal").classList.remove("hidden");
+      }
+
+      function closeEditRequestModal() {
+        editingRequestId = null;
+        byId("editRequestModal").classList.add("hidden");
+      }
+
+      on("editReqQtyMinusBtn", "click", function () {
+        syncEditReqQty(clampCount(byId("editRequestQtyInput").value) - 1);
+      });
+      on("editReqQtyPlusBtn", "click", function () {
+        syncEditReqQty(clampCount(byId("editRequestQtyInput").value) + 1);
+      });
+      on("editRequestQtyInput", "change", function () {
+        syncEditReqQty(this.value);
+      });
+      on("cancelEditRequestBtn", "click", closeEditRequestModal);
+      on("editRequestModal", "click", function (e) {
+        if (e.target === this) closeEditRequestModal();
+      });
+      on("saveEditRequestBtn", "click", function () {
+        if (editingRequestId === null) {
+          closeEditRequestModal();
+          return;
+        }
+        var reason = byId("editRequestReasonInput").value.trim();
+        if (!reason) {
+          showMiniAlert("請填寫申請理由 🎀");
+          return;
+        }
+        var req = (state.stampRequests || []).find(function (r) { return r.id === editingRequestId; });
+        if (req) {
+          req.count = clampCount(byId("editRequestQtyInput").value);
+          req.reason = reason;
+          saveState();
+          renderStampRequests();
+          showMiniAlert("✅ 已更新加章申請");
+        }
+        closeEditRequestModal();
+      });
+      on("editRequestReasonInput", "keydown", function (e) {
+        if (e.key === "Enter") byId("saveEditRequestBtn").click();
+      });
+
+      function openRejectRequestModal(req) {
+        rejectingRequestId = req.id;
+        byId("rejectRequestSummary").textContent =
+          "申請數量：" + (req.count || 1) + " 個章 ｜ 申請理由：" + (req.reason || "未填寫");
+        byId("rejectReasonInput").value = "";
+        byId("rejectRequestModal").classList.remove("hidden");
+      }
+
+      function closeRejectRequestModal() {
+        rejectingRequestId = null;
+        byId("rejectRequestModal").classList.add("hidden");
+      }
+
+      on("cancelRejectRequestBtn", "click", closeRejectRequestModal);
+      on("rejectRequestModal", "click", function (e) {
+        if (e.target === this) closeRejectRequestModal();
+      });
+      on("confirmRejectRequestBtn", "click", function () {
+        if (currentRole !== "bf" || rejectingRequestId === null) {
+          closeRejectRequestModal();
+          return;
+        }
+        var reqIdx = (state.stampRequests || []).findIndex(function (r) { return r.id === rejectingRequestId; });
+        if (reqIdx !== -1) {
+          var req = state.stampRequests[reqIdx];
+          var rejectReason = byId("rejectReasonInput").value.trim();
+          if (!Array.isArray(state.rejectedRequests)) state.rejectedRequests = [];
+          state.rejectedRequests.unshift({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            count: req.count || 1,
+            requestReason: req.reason || "",
+            requestTime: req.time || "",
+            rejectedTime: nowStr(),
+            rejectReason: rejectReason
+          });
+          state.stampRequests.splice(reqIdx, 1);
+          saveState();
+          renderStampRequests();
+          showMiniAlert("已駁回該加章申請");
+        }
+        closeRejectRequestModal();
+      });
+
+      function openApproveRequestModal(req) {
+        approvingRequestId = req.id;
+        var parsed = parseDisplayDateTime(req.time);
+        syncApproveQty(req.count || 1);
+        syncDateMax("approveDateInput");
+        byId("approveDateInput").value = parsed.date;
+        byId("approveTimeInput").value = parsed.time;
+        byId("approveReasonInput").value = req.reason || "";
+        byId("approveRequestModal").classList.remove("hidden");
+      }
+
+      function closeApproveRequestModal() {
+        approvingRequestId = null;
+        byId("approveRequestModal").classList.add("hidden");
+      }
+
+      on("approveQtyMinusBtn", "click", function () {
+        syncApproveQty(clampCount(byId("approveQtyInput").value) - 1);
+      });
+      on("approveQtyPlusBtn", "click", function () {
+        syncApproveQty(clampCount(byId("approveQtyInput").value) + 1);
+      });
+      on("approveQtyInput", "change", function () {
+        syncApproveQty(this.value);
+      });
+      on("cancelApproveRequestBtn", "click", closeApproveRequestModal);
+      on("approveRequestModal", "click", function (e) {
+        if (e.target === this) closeApproveRequestModal();
+      });
+
+      on("confirmApproveRequestBtn", "click", function () {
+        if (currentRole !== "bf" || approvingRequestId === null) {
+          closeApproveRequestModal();
+          return;
+        }
+        var count = clampCount(byId("approveQtyInput").value);
+        var dateVal = byId("approveDateInput").value || getNowDateInput();
+        var timeVal = byId("approveTimeInput").value || getNowTimeInput();
+        if (isFutureDateTime(dateVal, timeVal)) {
+          showMiniAlert("⚠️ 章點的日期與時間不可設定為未來時間");
+          showToast("時間設定提醒", "⚠️ 章點的日期與時間不可設定為未來時間");
+          return;
+        }
+        var formattedTime = formatDateTimeDisplay(dateVal, timeVal);
+        var reasonVal = byId("approveReasonInput").value.trim();
+
+        var existingLogs = renumberStampLogs(state.currentStampLogs);
+        var addedStartIndex = existingLogs.length;
+        for (var i = 0; i < count; i++) {
+          existingLogs.push({
+            num: existingLogs.length + 1,
+            time: formattedTime,
+            reason: reasonVal
+          });
+        }
+
+        state.currentStampLogs = existingLogs;
+        var autoRedeemedCount = processStampOverflow(addedStartIndex);
+
+        state.stampRequests = (state.stampRequests || []).filter(function (r) {
+          return r.id !== approvingRequestId;
+        });
+
+        saveState();
+        closeApproveRequestModal();
+        renderAll();
+
+        if (autoRedeemedCount > 0) {
+          showToast("集章通知", "🎉 已經集滿 10 個章啦！已自動記錄至下方");
+          showMiniAlert("已批准 " + count + " 個章並自動結算 " + autoRedeemedCount + " 張滿 10 章卡片");
+        } else {
+          showMiniAlert("✅ 已批准加章申請（+" + count + "，目前 " + state.stamps + " / 10）");
+        }
+      });
+
+      function buildRejectedSectionHtml(rejected, prefix) {
+        var listHtml = "";
+        if (rejectedExpanded) {
+          if (!rejected.length) {
+            listHtml = '<div class="empty-state" style="padding:10px 0;">目前沒有被駁回的申請 ✨</div>';
+          } else {
+            listHtml = '<div class="rejected-list">' + rejected.map(function (r) {
+              var reasonText = r.rejectReason && String(r.rejectReason).trim()
+                ? esc(r.rejectReason)
+                : '<span style="color:#9e8da8;">未填寫駁回原因</span>';
+              return (
+                '<div class="rejected-item">' +
+                  '<div class="request-item-head">' +
+                    '<span class="tag tag-out">❌ 申請 ' + (r.count || 1) + ' 個章</span>' +
+                    '<span class="msg-time">駁回時間：' + esc(r.rejectedTime || "") + '</span>' +
+                  '</div>' +
+                  '<div style="font-weight:700; color:#2c2033;">申請理由：' + esc(r.requestReason || "未填寫") + '</div>' +
+                  '<div class="msg-time" style="margin-top:2px;">申請時間：' + esc(r.requestTime || "") + '</div>' +
+                  '<div class="rejected-reason-box">駁回原因：' + reasonText + '</div>' +
+                '</div>'
+              );
+            }).join("") + '</div>';
+          }
+        }
+        return (
+          '<button type="button" id="' + prefix + 'RejectedToggleBtn" class="rejected-toggle-bar">' +
+            '<span>🚫已駁回的申請記錄 (' + rejected.length + ')</span>' +
+            '<span>' + (rejectedExpanded ? '▲' : '▼') + '</span>' +
+          '</button>' +
+          listHtml
+        );
+      }
+
+      /* ===== 6. 願望清單 ===== */
+      on("addWishBtn", "click", function () {
+        var input = byId("wishInput");
+        var detailInput = byId("wishDetailInput");
+        var name = input.value.trim();
+        var detail = detailInput ? detailInput.value.trim() : "";
+        if (!name) return;
+        state.wishes.push({ name: name, detail: detail });
+        input.value = "";
+        if (detailInput) detailInput.value = "";
+        saveState();
+        renderStamps();
+        renderWishes();
+      });
+
+      on("wishInput", "keydown", function (e) {
+        if (e.key === "Enter") byId("addWishBtn").click();
+      });
+      on("wishDetailInput", "keydown", function (e) {
+        if (e.key === "Enter") byId("addWishBtn").click();
+      });
+
+      function reorderWishes(fromIdx, toIdx) {
+        if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= state.wishes.length || toIdx >= state.wishes.length) {
+          return;
+        }
+        var moved = state.wishes.splice(fromIdx, 1)[0];
+        state.wishes.splice(toIdx, 0, moved);
+        saveState();
+        renderStamps();
+        renderWishes();
+      }
+
+      function openWishEditModal(idx) {
+        var rawWish = state.wishes[idx];
+        if (!rawWish) return;
+        var w = normalizeWish(rawWish);
+        editingWishIndex = idx;
+        byId("editWishNameInput").value = w.name || "";
+        byId("editWishDetailInput").value = w.detail || "";
+        byId("wishEditModal").classList.remove("hidden");
+      }
+
+      function closeWishEditModal() {
+        editingWishIndex = null;
+        byId("wishEditModal").classList.add("hidden");
+      }
+
+      on("cancelWishEditBtn", "click", closeWishEditModal);
+      on("wishEditModal", "click", function (e) {
+        if (e.target === this) closeWishEditModal();
+      });
+      on("saveWishEditBtn", "click", function () {
+        if (editingWishIndex === null || !state.wishes[editingWishIndex]) {
+          closeWishEditModal();
+          return;
+        }
+        var newName = byId("editWishNameInput").value.trim();
+        var newDetail = byId("editWishDetailInput").value.trim();
+        if (!newName) {
+          showMiniAlert("請填寫禮物 🎀");
+          return;
+        }
+        state.wishes[editingWishIndex] = { name: newName, detail: newDetail };
+        saveState();
+        closeWishEditModal();
+        renderStamps();
+        renderWishes();
+        showMiniAlert("✨ 已更新願望項目");
+      });
+      on("editWishNameInput", "keydown", function (e) {
+        if (e.key === "Enter") byId("saveWishEditBtn").click();
+      });
+      on("editWishDetailInput", "keydown", function (e) {
+        if (e.key === "Enter") byId("saveWishEditBtn").click();
+      });
+
+      /* ===== 7. 右下角浮動悄悄話留言板 ===== */
+      function syncFloatingMsgBoardUI() {
+        var board = byId("floatingMsgBoard");
+        var toggleBtn = byId("toggleMsgBoardBtn");
+        if (!board || !toggleBtn) return;
+        board.classList.toggle("collapsed", msgBoardCollapsed);
+        toggleBtn.textContent = msgBoardCollapsed ? "展開" : "收合";
+      }
+
+      on("toggleMsgBoardBtn", "click", function (e) {
+        e.stopPropagation();
+        msgBoardCollapsed = !msgBoardCollapsed;
+        syncFloatingMsgBoardUI();
+      });
+
+      on("floatingMsgBoard", "click", function (e) {
+        if (msgBoardCollapsed && e.target.closest("#floatingMsgHeader")) {
+          msgBoardCollapsed = false;
+          syncFloatingMsgBoardUI();
+        }
+      });
+
+      on("modeInBtn", "click", function () {
+        msgMode = "in";
+        this.classList.add("active");
+        byId("modeOutBtn").classList.remove("active");
+      });
+
+      on("modeOutBtn", "click", function () {
+        msgMode = "out";
+        this.classList.add("active");
+        byId("modeInBtn").classList.remove("active");
+      });
+
+      on("sendMsgBtn", "click", function () {
+        var input = byId("msgInput");
+        var text = input.value.trim();
+        if (!text) return;
+        state.messages.unshift({
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          text: text,
+          mode: msgMode,
+          author: currentRole === "bf" ? "姐姐" : "小朋友",
+          role: currentRole,
+          time: nowStr(),
+          replies: []
+        });
+        input.value = "";
+        saveState();
+        renderMessages();
+      });
+
+      /* ===== 8. 長按編輯或刪除單筆集章明細 Modal ===== */
+      function getStampLogsArray(scope, historyId) {
+        if (scope === "current") {
+          return Array.isArray(state.currentStampLogs) ? state.currentStampLogs : null;
+        }
+        var rec = state.history.find(function (h) { return h.id === historyId; });
+        return rec && Array.isArray(rec.stampLogs) ? rec.stampLogs : null;
+      }
+
+      function openEditStampLogModal(scope, historyId, logIndex) {
+        if (currentRole !== "bf") return;
+        var logs = getStampLogsArray(scope, historyId);
+        if (!logs || !logs[logIndex]) return;
+
+        var log = logs[logIndex];
+        editingLogTarget = { scope: scope, historyId: historyId, logIndex: logIndex };
+        var parsed = parseDisplayDateTime(log.time);
+        var num = log.num || (logIndex + 1);
+        var isDoneHistory = false;
+
+        if (scope === "history") {
+          var rec = state.history.find(function (h) { return h.id === historyId; });
+          isDoneHistory = isDoneRecord(rec);
+        }
+
+        byId("editStampLogTitle").textContent = isDoneHistory
+          ? "✏️ 編輯集章（#" + num + "，已換領不得刪除）"
+          : "✏️ 編輯或刪除集章（#" + num + "）";
+        syncDateMax("editLogDateInput");
+        byId("editLogDateInput").value = parsed.date;
+        byId("editLogTimeInput").value = parsed.time;
+        byId("editLogReasonInput").value = log.reason || "";
+
+        var delLogBtn = byId("deleteStampLogBtn");
+        if (isDoneHistory) {
+          delLogBtn.classList.add("hidden");
+        } else {
+          delLogBtn.classList.remove("hidden");
+        }
+
+        byId("editStampLogModal").classList.remove("hidden");
+      }
+
+      function closeEditStampLogModal() {
+        editingLogTarget = null;
+        byId("editStampLogModal").classList.add("hidden");
+      }
+
+      on("cancelEditLogBtn", "click", closeEditStampLogModal);
+      on("editStampLogModal", "click", function (e) {
+        if (e.target === this) closeEditStampLogModal();
+      });
+
+      on("saveEditLogBtn", "click", function () {
+        if (!editingLogTarget || currentRole !== "bf") {
+          closeEditStampLogModal();
+          return;
+        }
+        var logs = getStampLogsArray(editingLogTarget.scope, editingLogTarget.historyId);
+        if (!logs || !logs[editingLogTarget.logIndex]) {
+          closeEditStampLogModal();
+          return;
+        }
+
+        var dateVal = byId("editLogDateInput").value || getNowDateInput();
+        var timeVal = byId("editLogTimeInput").value || getNowTimeInput();
+        if (isFutureDateTime(dateVal, timeVal)) {
+          showMiniAlert("⚠️ 章點的日期與時間不可設定為未來時間");
+          showToast("時間設定提醒", "⚠️ 章點的日期與時間不可設定為未來時間");
+          return;
+        }
+        var reasonVal = byId("editLogReasonInput").value.trim();
+
+        logs[editingLogTarget.logIndex].time = formatDateTimeDisplay(dateVal, timeVal);
+        logs[editingLogTarget.logIndex].reason = reasonVal;
+
+        saveState();
+        closeEditStampLogModal();
+        renderHistory();
+        showMiniAlert("✅ 已更新集章明細");
+      });
+
+      on("deleteStampLogBtn", "click", function () {
+        if (!editingLogTarget || currentRole !== "bf") return;
+        var target = {
+          scope: editingLogTarget.scope,
+          historyId: editingLogTarget.historyId,
+          logIndex: editingLogTarget.logIndex
+        };
+
+        if (target.scope === "history") {
+          var recCheck = state.history.find(function (h) { return h.id === target.historyId; });
+          if (isDoneRecord(recCheck)) {
+            showMiniAlert("已換領狀態不得刪除集章");
+            return;
+          }
+        }
+
+        var logs = getStampLogsArray(target.scope, target.historyId);
+        var entry = logs && logs[target.logIndex] ? logs[target.logIndex] : null;
+        var labelNum = entry ? (entry.num || target.logIndex + 1) : (target.logIndex + 1);
+        var recForConfirm = target.scope === "history"
+          ? state.history.find(function (h) { return h.id === target.historyId; })
+          : null;
+        var hasGift = recForConfirm ? hasRealGiftName(recForConfirm.gift) : false;
+
+        closeEditStampLogModal();
+        openConfirmModal(
+          "🗑️ 刪除集章 #" + labelNum + "？",
+          target.scope === "current"
+            ? "確定要刪除此筆集章記錄嗎？"
+            : (hasGift ? "，並將禮物「" + recForConfirm.gift + "」移至願望清單第一位。" : "。"),
+          "確認刪除",
+          function () {
+            if (target.scope === "current") {
+              var arr = getStampLogsArray("current", null);
+              if (!arr || !arr[target.logIndex]) return;
+              arr.splice(target.logIndex, 1);
+              state.currentStampLogs = renumberStampLogs(arr);
+              state.stamps = state.currentStampLogs.length;
+              saveState();
+              renderAll();
+              showMiniAlert("🗑️ 已刪除集章 #" + labelNum);
+              return;
+            }
+
+            var recIdx = state.history.findIndex(function (h) { return h.id === target.historyId; });
+            if (recIdx === -1) return;
+            var rec = state.history[recIdx];
+            if (isDoneRecord(rec)) {
+              showMiniAlert("已換領狀態不得刪除集章");
+              return;
+            }
+
+            var recLogs = Array.isArray(rec.stampLogs) ? rec.stampLogs.slice() : [];
+            if (!recLogs[target.logIndex]) return;
+
+            recLogs.splice(target.logIndex, 1);
+
+            var removedGift = rec.gift;
+            var removedGiftDetail = rec.giftDetail || "";
+            var movedGiftToTop = hasRealGiftName(removedGift);
+            state.history.splice(recIdx, 1);
+
+            if (movedGiftToTop) {
+              promoteGiftToWishTop(removedGift, removedGiftDetail);
+            }
+
+            var currentLogs = renumberStampLogs(state.currentStampLogs);
+            var prevCount = currentLogs.length;
+            state.currentStampLogs = renumberStampLogs(currentLogs.concat(recLogs));
+
+            var overflowBatches = processStampOverflow(prevCount);
+
+            saveState();
+            renderAll();
+
+            if (overflowBatches > 0) {
+              showToast("集章通知", "🎉 合併後達 10 個章，已自動結算 " + overflowBatches + " 張，剩餘 " + state.stamps + " / 10 個章");
+            }
+            var alertParts = [
+              "已刪除集章 #" + labelNum + " 與該筆記錄，剩餘章數已放回本期（" + state.stamps + " / 10）"
+            ];
+            if (movedGiftToTop) {
+              alertParts.push("禮物已移至願望清單第一位");
+            }
+            showMiniAlert(alertParts.join("；"));
+          }
+        );
+      });
+
+      /* ===== 9. 長按編輯或刪除整筆換領記錄 Modal ===== */
+      function openHistoryEditModal(item) {
+        editingHistoryId = item.id;
+        var isAdmin = currentRole === "bf";
+        var displayName = hasRealGiftName(item.gift) ? item.gift : "";
+        var displayDetail = item.giftDetail || "";
+        byId("editGiftInput").value = displayName;
+        byId("editGiftDetailInput").value = displayDetail;
+        byId("historyEditTitle").textContent = isAdmin ? "✏️ 編輯換領記錄" : "🎀 更改禮物內容";
+
+        var statusSec = byId("editStatusSection");
+        var delBtn = byId("deleteHistoryBtn");
+        if (isAdmin) {
+          statusSec.classList.remove("hidden");
+          if (isDoneRecord(item)) {
+            delBtn.classList.add("hidden");
+          } else {
+            delBtn.classList.remove("hidden");
+          }
+          editingStatusChoice = item.status === "done" ? "done" : "unredeemed";
+          updateStatusChoiceUI();
+        } else {
+          statusSec.classList.add("hidden");
+          delBtn.classList.add("hidden");
+        }
+        byId("historyEditModal").classList.remove("hidden");
+      }
+
+      function updateStatusChoiceUI() {
+        byId("statusUnredeemedBtn").classList.toggle("active", editingStatusChoice === "unredeemed");
+        byId("statusDoneBtn").classList.toggle("active", editingStatusChoice === "done");
+      }
+
+      function closeHistoryEditModal() {
+        editingHistoryId = null;
+        byId("historyEditModal").classList.add("hidden");
+      }
+
+      on("statusUnredeemedBtn", "click", function () {
+        editingStatusChoice = "unredeemed";
+        updateStatusChoiceUI();
+      });
+      on("statusDoneBtn", "click", function () {
+        editingStatusChoice = "done";
+        updateStatusChoiceUI();
+      });
+      on("cancelHistoryEditBtn", "click", closeHistoryEditModal);
+      on("historyEditModal", "click", function (e) {
+        if (e.target === this) closeHistoryEditModal();
+      });
+
+      on("saveHistoryEditBtn", "click", function () {
+        if (editingHistoryId === null) {
+          closeHistoryEditModal();
+          return;
+        }
+        var item = state.history.find(function (h) { return h.id === editingHistoryId; });
+        if (!item) {
+          closeHistoryEditModal();
+          return;
+        }
+
+        var rawGift = byId("editGiftInput").value.trim();
+        var rawDetail = byId("editGiftDetailInput").value.trim();
+
+        if (!hasRealGiftName(rawGift)) {
+          item.gift = "（後補禮物）";
+          item.giftDetail = "";
+          if (currentRole === "bf" && editingStatusChoice === "done") {
+            if (item.status !== "done") item.completedAt = nowStr();
+            item.status = "done";
+          } else {
+            item.status = "deferred";
+            item.completedAt = null;
+          }
+        } else {
+          item.gift = rawGift;
+          item.giftDetail = rawDetail;
+          if (currentRole === "bf" && editingStatusChoice === "done") {
+            if (item.status !== "done") item.completedAt = nowStr();
+            item.status = "done";
+          } else {
+            item.status = "unredeemed";
+            item.completedAt = null;
+          }
+        }
+
+        saveState();
+        closeHistoryEditModal();
+        renderHistory();
+        showMiniAlert("✅ 已更新換領記錄");
+      });
+
+      function deleteUnredeemedHistoryRecord(targetId) {
+        var idx = state.history.findIndex(function (h) { return h.id === targetId; });
+        if (idx === -1) return;
+        var rec = state.history[idx];
+        if (isDoneRecord(rec)) {
+          showMiniAlert("已換領狀態不得刪除");
+          return;
+        }
+
+        var movedGift = hasRealGiftName(rec.gift);
+        state.history.splice(idx, 1);
+        promoteGiftToWishTop(rec.gift, rec.giftDetail || "");
+
+        saveState();
+        renderAll();
+
+        showMiniAlert(
+          movedGift
+            ? "🗑️ 已刪除記錄，禮物已移至願望清單第一位（不加回現時集章）"
+            : "🗑️ 已刪除該筆換領記錄（不加回現時集章）"
+        );
+      }
+
+      on("deleteHistoryBtn", "click", function () {
+        if (currentRole !== "bf" || editingHistoryId === null) return;
+        var target = state.history.find(function (h) { return h.id === editingHistoryId; });
+        if (!target) return;
+        if (isDoneRecord(target)) {
+          showMiniAlert("已換領狀態不得刪除");
+          return;
+        }
+        var targetId = target.id;
+        var hasGift = hasRealGiftName(target.gift);
+        closeHistoryEditModal();
+        openConfirmModal(
+          "🗑️ 確認刪除記錄？",
+          "確定要刪除這整筆記錄嗎？" +
+            (hasGift ? "，並將禮物「" + target.gift + "」放到願望清單第一位。" : "。"),
+          "確認刪除",
+          function () {
+            deleteUnredeemedHistoryRecord(targetId);
+          }
+        );
+      });
+
+      /* ===== 渲染函式 ===== */
+      function renderAll() {
+        renderStamps();
+        renderStampRequests();
+        renderWishes();
+        renderMessages();
+        renderHistory();
+      }
+
+      function renderStamps() {
+        byId("stampCountText").textContent = state.stamps;
+        var grid = byId("stampGrid");
+        var firstWishObj = state.wishes[0] ? normalizeWish(state.wishes[0]) : null;
+        var firstWishName = firstWishObj ? firstWishObj.name : "";
+        var html = "";
+        for (var i = 1; i <= 10; i++) {
+          if (i <= state.stamps) {
+            var isNew = newlyAddedNums.indexOf(i) !== -1;
+            html += '<div class="stamp-slot filled' + (isNew ? ' newly-added' : '') + '"><div class="mark">🎀</div><div class="num-small">' + i + '</div></div>';
+          } else if (i === 10 && firstWishName) {
+            html += '<div class="stamp-slot tenth-preview"><div class="preview-wish">' + esc(firstWishName) + '</div></div>';
+          } else {
+            html += '<div class="stamp-slot"><span class="num">' + i + '</span></div>';
+          }
+        }
+        grid.innerHTML = html;
+        newlyAddedNums = [];
+
+        var banner = byId("rewardBanner");
+        if (state.stamps >= 10) {
+          banner.classList.remove("hidden");
+        } else {
+          banner.classList.add("hidden");
+        }
+      }
+
+      function renderStampRequests() {
+        var reqs = Array.isArray(state.stampRequests) ? state.stampRequests : [];
+        var rejected = Array.isArray(state.rejectedRequests) ? state.rejectedRequests : [];
+        var guestBadge = byId("guestPendingBadge");
+        var guestCard = byId("guestRequestsCard");
+        var guestCount = byId("guestPendingCount");
+        var guestList = byId("guestRequestsList");
+        var guestRejected = byId("guestRejectedSection");
+        var adminCard = byId("adminRequestsCard");
+        var adminCount = byId("adminPendingCount");
+        var adminList = byId("adminRequestsList");
+        var adminRejected = byId("adminRejectedSection");
+
+        if (currentRole === "gf") {
+          adminCard.classList.add("hidden");
+          guestCard.classList.remove("hidden");
+          guestCount.textContent = reqs.length + " 筆";
+
+          if (reqs.length > 0) {
+            guestBadge.textContent = "待審核：" + reqs.length + " 筆";
+            guestBadge.classList.remove("hidden");
+            guestList.innerHTML = reqs.map(function (r) {
+              var cnt = r.count || 1;
+              return (
+                '<div class="request-item" data-req-id="' + r.id + '">' +
+                  '<div class="request-item-head">' +
+                    '<span class="tag tag-wait">⏳ 申請 ' + cnt + ' 個章</span>' +
+                    '<span class="msg-time">' + esc(r.time) + '</span>' +
+                  '</div>' +
+                  '<div class="request-item-reason">' + esc(r.reason) + '</div>' +
+                  '<div class="request-item-actions">' +
+                    '<button type="button" class="btn btn-sm btn-red req-withdraw-btn" data-req-id="' + r.id + '">撤回</button>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join("");
+
+            guestList.querySelectorAll(".request-item[data-req-id]").forEach(function (card) {
+              var reqId = Number(card.getAttribute("data-req-id"));
+              var req = reqs.find(function (r) { return r.id === reqId; });
+              if (!req) return;
+              attachLongPress(card, true, "button", function () {
+                openEditRequestModal(req);
+              }, false);
+            });
+
+            guestList.querySelectorAll(".req-withdraw-btn").forEach(function (btn) {
+              btn.addEventListener("click", function (e) {
+                e.stopPropagation();
+                var reqId = Number(this.getAttribute("data-req-id"));
+                state.stampRequests = (state.stampRequests || []).filter(function (r) {
+                  return r.id !== reqId;
+                });
+                saveState();
+                renderStampRequests();
+                showMiniAlert("已撤回該加章申請");
+              });
+            });
+          } else {
+            guestBadge.classList.add("hidden");
+            guestList.innerHTML = '<div class="empty-state">目前沒有待審核的申請 ✨</div>';
+          }
+
+          guestRejected.innerHTML = buildRejectedSectionHtml(rejected, "guest");
+          on("guestRejectedToggleBtn", "click", function () {
+            rejectedExpanded = !rejectedExpanded;
+            renderStampRequests();
+          });
+          return;
+        }
+
+        guestBadge.classList.add("hidden");
+        guestCard.classList.add("hidden");
+        if (currentRole === "bf") {
+          adminCard.classList.remove("hidden");
+          adminCount.textContent = reqs.length + " 筆";
+
+          if (reqs.length > 0) {
+            adminList.innerHTML = reqs.map(function (r) {
+              var cnt = r.count || 1;
+              return (
+                '<div class="request-item" data-req-id="' + r.id + '">' +
+                  '<div class="request-item-head">' +
+                    '<span class="tag tag-in">🤲🏻 小朋友申請 ' + cnt + ' 個章</span>' +
+                    '<span class="msg-time">' + esc(r.time) + '</span>' +
+                  '</div>' +
+                  '<div class="request-item-reason">' + esc(r.reason) + '</div>' +
+                  '<div class="request-item-actions">' +
+                    '<button type="button" class="btn btn-sm btn-red req-reject-btn" data-req-id="' + r.id + '">❌ 駁回</button>' +
+                    '<button type="button" class="btn btn-sm btn-green req-approve-btn" data-req-id="' + r.id + '">✅ 批准</button>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join("");
+
+            adminList.querySelectorAll(".req-approve-btn").forEach(function (btn) {
+              btn.addEventListener("click", function () {
+                var reqId = Number(this.getAttribute("data-req-id"));
+                var req = state.stampRequests.find(function (r) { return r.id === reqId; });
+                if (req) openApproveRequestModal(req);
+              });
+            });
+
+            adminList.querySelectorAll(".req-reject-btn").forEach(function (btn) {
+              btn.addEventListener("click", function () {
+                var reqId = Number(this.getAttribute("data-req-id"));
+                var req = state.stampRequests.find(function (r) { return r.id === reqId; });
+                if (req) openRejectRequestModal(req);
+              });
+            });
+          } else {
+            adminList.innerHTML = '<div class="empty-state">目前沒有待審核的申請 ✨</div>';
+          }
+
+          adminRejected.innerHTML = buildRejectedSectionHtml(rejected, "admin");
+          on("adminRejectedToggleBtn", "click", function () {
+            rejectedExpanded = !rejectedExpanded;
+            renderStampRequests();
+          });
+        } else {
+          adminCard.classList.add("hidden");
+        }
+      }
+
+      function renderWishes() {
+        var box = byId("wishList");
+        if (!state.wishes.length) {
+          box.innerHTML = '<div class="empty-state">目前還沒有願望清單 ✨</div>';
+          return;
+        }
+        box.innerHTML = state.wishes.map(function (rawWish, idx) {
+          var w = normalizeWish(rawWish);
+          var detailHtml = w.detail ? '<span class="wish-detail">' + esc(w.detail) + '</span>' : '';
+          return (
+            '<div class="wish-item" draggable="true" data-index="' + idx + '">' +
+              '<div class="wish-left">' +
+                '<span class="drag-handle" title="拖曳排序">⠿</span>' +
+                '<span class="wish-rank ' + (idx === 0 ? 'first' : '') + '">' + (idx + 1) + '</span>' +
+                '<div class="wish-text-wrap">' +
+                  '<span class="wish-text">' + esc(w.name) + '</span>' +
+                  detailHtml +
+                '</div>' +
+              '</div>' +
+              '<div class="wish-btns">' +
+                '<button type="button" class="btn btn-sm wish-up" data-index="' + idx + '"' + (idx === 0 ? ' disabled' : '') + '>▲</button>' +
+                '<button type="button" class="btn btn-sm wish-down" data-index="' + idx + '"' + (idx === state.wishes.length - 1 ? ' disabled' : '') + '>▼</button>' +
+                '<button type="button" class="btn btn-sm wish-del" data-index="' + idx + '">✕</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+
+        box.querySelectorAll(".wish-up").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var idx = Number(this.getAttribute("data-index"));
+            reorderWishes(idx, idx - 1);
+          });
+        });
+        box.querySelectorAll(".wish-down").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var idx = Number(this.getAttribute("data-index"));
+            reorderWishes(idx, idx + 1);
+          });
+        });
+        box.querySelectorAll(".wish-del").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var idx = Number(this.getAttribute("data-index"));
+            state.wishes.splice(idx, 1);
+            saveState();
+            renderStamps();
+            renderWishes();
+          });
+        });
+
+        var items = box.querySelectorAll(".wish-item");
+        items.forEach(function (el) {
+          var idx = Number(el.getAttribute("data-index"));
+          attachLongPress(el, true, ".drag-handle, button", function () {
+            openWishEditModal(idx);
+          }, false);
+
+          el.addEventListener("dragstart", function (e) {
+            dragSourceIndex = Number(this.getAttribute("data-index"));
+            this.classList.add("dragging");
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", String(dragSourceIndex));
+            }
+          });
+          el.addEventListener("dragover", function (e) {
+            e.preventDefault();
+            this.classList.add("drag-over");
+          });
+          el.addEventListener("dragleave", function () {
+            this.classList.remove("drag-over");
+          });
+          el.addEventListener("drop", function (e) {
+            e.preventDefault();
+            this.classList.remove("drag-over");
+            var targetIdx = Number(this.getAttribute("data-index"));
+            if (dragSourceIndex !== null && dragSourceIndex !== targetIdx) {
+              reorderWishes(dragSourceIndex, targetIdx);
+            }
+            dragSourceIndex = null;
+          });
+          el.addEventListener("dragend", function () {
+            this.classList.remove("dragging");
+            items.forEach(function (node) { node.classList.remove("drag-over"); });
+            dragSourceIndex = null;
+          });
+        });
+
+        var handles = box.querySelectorAll(".drag-handle");
+        handles.forEach(function (handle) {
+          var activeItem = null;
+          var startIdx = null;
+          var lastTargetIdx = null;
+
+          handle.addEventListener("touchstart", function () {
+            activeItem = handle.closest(".wish-item");
+            if (!activeItem) return;
+            startIdx = Number(activeItem.getAttribute("data-index"));
+            lastTargetIdx = startIdx;
+            activeItem.classList.add("dragging");
+          }, { passive: true });
+
+          handle.addEventListener("touchmove", function (e) {
+            if (!activeItem || !e.touches.length) return;
+            e.preventDefault();
+            var touch = e.touches[0];
+            var targetEl = document.elementFromPoint(touch.clientX, touch.clientY);
+            var targetItem = targetEl ? targetEl.closest(".wish-item") : null;
+            items.forEach(function (node) { node.classList.remove("drag-over"); });
+            if (targetItem && targetItem !== activeItem) {
+              targetItem.classList.add("drag-over");
+              lastTargetIdx = Number(targetItem.getAttribute("data-index"));
+            }
+          }, { passive: false });
+
+          handle.addEventListener("touchend", function () {
+            if (activeItem) activeItem.classList.remove("dragging");
+            items.forEach(function (node) { node.classList.remove("drag-over"); });
+            if (startIdx !== null && lastTargetIdx !== null && startIdx !== lastTargetIdx) {
+              reorderWishes(startIdx, lastTargetIdx);
+            }
+            activeItem = null;
+            startIdx = null;
+            lastTargetIdx = null;
+          });
+        });
+      }
+
+      function renderMessages() {
+        var box = byId("msgList");
+        if (!state.messages.length) {
+          box.innerHTML = '<div class="empty-state">目前還沒有悄悄話 🎀</div>';
+          return;
+        }
+
+        box.innerHTML = state.messages.map(function (m) {
+          var isIn = m.mode === "in";
+          var authorName = normalizeAuthor(m.author, m.role);
+          var isBfAuthor = authorName === "姐姐";
+          var tagHtml = isIn
+            ? '<span class="tag tag-in">💌 網站內交流</span>'
+            : '<span class="tag tag-out">💬 將於網站外回應</span>';
+
+          var replySection = "";
+          if (isIn) {
+            var repliesHtml = (m.replies || []).map(function (r, rIdx) {
+              var rAuthor = normalizeAuthor(r.author, r.role);
+              var rIsBf = rAuthor === "姐姐";
+              return (
+                '<div class="reply-item" data-msg-id="' + m.id + '" data-reply-idx="' + rIdx + '">' +
+                  '<div class="reply-meta ' + (rIsBf ? 'bf' : '') + '">' + esc(rAuthor) + '・' + esc(r.time) + '</div>' +
+                  '<div>' + esc(r.text) + '</div>' +
+                '</div>'
+              );
+            }).join("");
+
+            replySection =
+              '<div class="replies-box">' +
+                repliesHtml +
+                '<div class="reply-form">' +
+                  '<input type="text" class="reply-input" data-msg-id="' + m.id + '" placeholder="在站內回覆..." />' +
+                  '<button type="button" class="btn btn-sm btn-pink reply-send-btn" data-msg-id="' + m.id + '">回覆</button>' +
+                '</div>' +
+              '</div>';
+          }
+
+          return (
+            '<div class="msg-item" data-msg-id="' + m.id + '">' +
+              '<div class="msg-head">' +
+                '<div class="msg-author-row">' +
+                  '<span class="author-badge ' + (isBfAuthor ? 'bf' : '') + '">' + esc(authorName) + '</span>' +
+                  tagHtml +
+                '</div>' +
+                '<span class="msg-time">' + esc(m.time) + '</span>' +
+              '</div>' +
+              '<div class="msg-body">' + esc(m.text) + '</div>' +
+              replySection +
+            '</div>'
+          );
+        }).join("");
+
+        box.querySelectorAll(".reply-send-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var msgId = Number(this.getAttribute("data-msg-id"));
+            var input = box.querySelector('.reply-input[data-msg-id="' + msgId + '"]');
+            if (!input) return;
+            var text = input.value.trim();
+            if (!text) return;
+            var msg = state.messages.find(function (m) { return m.id === msgId; });
+            if (!msg || msg.mode !== "in") return;
+            if (!Array.isArray(msg.replies)) msg.replies = [];
+            msg.replies.push({
+              author: currentRole === "bf" ? "姐姐" : "小朋友",
+              role: currentRole,
+              text: text,
+              time: nowStr()
+            });
+            saveState();
+            renderMessages();
+          });
+        });
+
+        box.querySelectorAll(".reply-input").forEach(function (inp) {
+          inp.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+              var msgId = this.getAttribute("data-msg-id");
+              var sendBtn = box.querySelector('.reply-send-btn[data-msg-id="' + msgId + '"]');
+              if (sendBtn) sendBtn.click();
+            }
+          });
+        });
+
+        if (currentRole === "bf") {
+          box.querySelectorAll(".reply-item").forEach(function (replyEl) {
+            var msgId = Number(replyEl.getAttribute("data-msg-id"));
+            var replyIdx = Number(replyEl.getAttribute("data-reply-idx"));
+            attachLongPress(replyEl, true, null, function () {
+              openConfirmModal(
+                "🗑️ 刪除這則回覆？",
+                "只會單獨刪除此則回覆，不會影響主留言或其他回覆。",
+                "確認刪除",
+                function () {
+                  var msg = state.messages.find(function (m) { return m.id === msgId; });
+                  if (msg && Array.isArray(msg.replies)) {
+                    msg.replies.splice(replyIdx, 1);
+                    saveState();
+                    renderMessages();
+                    showMiniAlert("🗑️ 已單獨刪除該則回覆");
+                  }
+                }
+              );
+            }, true);
+          });
+
+          box.querySelectorAll(".msg-item").forEach(function (msgEl) {
+            var msgId = Number(msgEl.getAttribute("data-msg-id"));
+            attachLongPress(msgEl, true, ".reply-item, input, button, textarea", function () {
+              openConfirmModal(
+                "🗑️ 刪除整則留言？",
+                "確定要刪除這則留言及其所有站內回覆嗎？",
+                "確認刪除",
+                function () {
+                  state.messages = state.messages.filter(function (m) { return m.id !== msgId; });
+                  saveState();
+                  renderMessages();
+                  showMiniAlert("🗑️ 已刪除留言");
+                }
+              );
+            }, false);
+          });
+        }
+      }
+
+      function buildStampLogsDropdown(logs, scope, historyId) {
+        if (!Array.isArray(logs) || !logs.length) {
+          return '<div class="stamp-log-dropdown"><div class="msg-time" style="text-align:center;">尚無集章時間與原因記錄</div></div>';
+        }
+        var isAdmin = currentRole === "bf";
+        return (
+          '<div class="stamp-log-dropdown">' +
+            logs.map(function (log, idx) {
+              var num = log.num || (idx + 1);
+              var reasonHtml = log.reason && String(log.reason).trim()
+                ? esc(log.reason)
+                : '<span style="color:#9e8da8;">未填寫原因</span>';
+              return (
+                '<div class="stamp-log-row' + (isAdmin ? ' admin-editable' : '') + '" data-scope="' + scope + '" data-history-id="' + (historyId || '') + '" data-log-idx="' + idx + '">' +
+                  '<span class="stamp-log-num">#' + num + '</span>' +
+                  '<div class="stamp-log-info">' +
+                    '<div class="stamp-log-time">' + esc(log.time || "") + '</div>' +
+                    '<div class="stamp-log-reason">' + reasonHtml + '</div>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join("") +
+          '</div>'
+        );
+      }
+
+      function renderHistory() {
+        var box = byId("historyList");
+        var currentLogs = Array.isArray(state.currentStampLogs) ? state.currentStampLogs : [];
+
+        var currentCardHtml =
+          '<div class="history-item" id="currentStampLogsCard">' +
+            '<div class="history-toggle-row">' +
+              '<strong>🤍 本期集章記錄 (目前 ' + state.stamps + ' / 10 個章)</strong>' +
+              '<button type="button" class="history-chevron-btn ' + (currentLogsExpanded ? 'open' : '') + '" id="currentLogsToggleBtn" aria-label="展開或收合集章明細">▼</button>' +
+            '</div>' +
+            (currentLogsExpanded ? buildStampLogsDropdown(currentLogs, "current", null) : '') +
+          '</div>';
+
+        var historyHtml = "";
+        if (!state.history.length) {
+          historyHtml = '<div class="empty-state">尚未有換領記錄 🎀</div>';
+        } else {
+          historyHtml = state.history.map(function (h) {
+            var tag = "";
+            if (h.status === "done") {
+              tag = '<span class="tag tag-done">✅ 已換領</span>';
+            } else if (!hasRealGiftName(h.gift) || h.status === "deferred") {
+              tag = '<span class="tag tag-wait">💭 後補</span>';
+            } else {
+              tag = '<span class="tag tag-wait">🎀 未換領</span>';
+            }
+            var isOpen = !!expandedHistoryIds[h.id];
+            var displayName = h.gift || "（後補禮物）";
+            var displayDetail = "";
+            if (hasRealGiftName(h.gift)) {
+              if (typeof h.giftDetail === "string" && h.giftDetail.trim()) {
+                displayDetail = h.giftDetail.trim();
+              } else {
+                var parsedHist = parseGiftToWish(h.gift);
+                displayName = parsedHist.name;
+                displayDetail = parsedHist.detail;
+              }
+            }
+            var detailBelowHtml = displayDetail
+              ? '<div class="history-gift-detail">' + esc(displayDetail) + '</div>'
+              : '';
+            return (
+              '<div class="history-item" data-history-id="' + h.id + '">' +
+                '<div class="history-toggle-row">' +
+                  '<div style="flex:1; min-width:0;">' +
+                    '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
+                      '<div style="min-width:0; word-break:break-word;">' +
+                        '<strong style="word-break:break-word;">' + esc(displayName) + '</strong>' +
+                        detailBelowHtml +
+                      '</div>' +
+                      tag +
+                    '</div>' +
+                    '<div class="msg-time" style="margin-top:5px;">填寫時間：' + esc(h.createdAt) + (h.completedAt ? ' ｜ 完成時間：' + esc(h.completedAt) : '') + '</div>' +
+                  '</div>' +
+                  '<button type="button" class="history-chevron-btn ' + (isOpen ? 'open' : '') + '" data-toggle-history-id="' + h.id + '" aria-label="展開或收合集章明細">▼</button>' +
+                '</div>' +
+                (isOpen ? buildStampLogsDropdown(h.stampLogs, "history", h.id) : '') +
+              '</div>'
+            );
+          }).join("");
+        }
+
+        box.innerHTML = currentCardHtml + historyHtml;
+
+        var currentToggleBtn = byId("currentLogsToggleBtn");
+        if (currentToggleBtn) {
+          currentToggleBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            currentLogsExpanded = !currentLogsExpanded;
+            renderHistory();
+          });
+        }
+
+        box.querySelectorAll(".history-chevron-btn[data-toggle-history-id]").forEach(function (btn) {
+          btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            var hid = Number(this.getAttribute("data-toggle-history-id"));
+            expandedHistoryIds[hid] = !expandedHistoryIds[hid];
+            renderHistory();
+          });
+        });
+
+        if (currentRole === "bf") {
+          box.querySelectorAll(".stamp-log-row").forEach(function (rowEl) {
+            var scope = rowEl.getAttribute("data-scope");
+            var hidRaw = rowEl.getAttribute("data-history-id");
+            var hid = hidRaw ? Number(hidRaw) : null;
+            var logIdx = Number(rowEl.getAttribute("data-log-idx"));
+            attachLongPress(rowEl, true, null, function () {
+              openEditStampLogModal(scope, hid, logIdx);
+            }, true);
+          });
+        }
+
+        box.querySelectorAll(".history-item[data-history-id]").forEach(function (card) {
+          var histId = Number(card.getAttribute("data-history-id"));
+          var item = state.history.find(function (h) { return h.id === histId; });
+          if (!item) return;
+
+          var canEdit = currentRole === "bf" || item.status !== "done";
+          attachLongPress(card, canEdit, ".history-chevron-btn, .stamp-log-row, button", function () {
+            openHistoryEditModal(item);
+          }, false);
+        });
+      }
+    })();
+  </script>
+
+  <!-- Firebase Firestore 即時同步 & PWA Service Worker 註冊 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAD5eatOtpDYrTCkUn8hMwBm902Vei3YoQ",
+      authDomain: "goodgirlstampcard.firebaseapp.com",
+      projectId: "goodgirlstampcard",
+      storageBucket: "goodgirlstampcard.firebasestorage.app",
+      messagingSenderId: "86706757934",
+      appId: "1:86706757934:web:d2d6c1758d1e012e33dabf",
+      measurementId: "G-GBWR97W26K"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const cardDocRef = doc(db, "stampCards", "main");
+
+    let isSavingLocal = false;
+
+    window.__cloudSaveState = async function (nextState) {
+      isSavingLocal = true;
+      try {
+        await setDoc(cardDocRef, {
+          state: nextState,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        console.error("Firestore 寫入失敗：", err);
+      } finally {
+        setTimeout(() => { isSavingLocal = false; }, 300);
+      }
+    };
+
+    onSnapshot(cardDocRef, (snap) => {
+      if (isSavingLocal) return;
+      if (snap.exists()) {
+        const data = snap.data();
+        if (data && data.state && typeof window.__applyCloudState === "function") {
+          window.__applyCloudState(data.state);
+        }
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.error("Service Worker 註冊失敗：", err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
