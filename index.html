@@ -334,6 +334,13 @@
       margin-bottom: 14px;
     }
 
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .role-badge {
       padding: 6px 12px;
       border-radius: 999px;
@@ -1160,7 +1167,10 @@
   <div id="appView" class="container hidden">
     <div class="topbar">
       <span id="roleBadge" class="role-badge gf">🎀 小朋友</span>
-      <button type="button" id="logoutBtn" class="btn btn-sm">登出 / 切換身份</button>
+      <div class="topbar-actions">
+        <button type="button" id="enablePushBtn" class="btn btn-sm btn-pink">🔔 開啟推播</button>
+        <button type="button" id="logoutBtn" class="btn btn-sm">登出 / 切換身份</button>
+      </div>
     </div>
 
     <!-- 3. 本期集章卡區塊 -->
@@ -1760,6 +1770,27 @@
         }, 2800);
       }
 
+      function syncPushButtonUI() {
+        var btn = byId("enablePushBtn");
+        if (!btn) return;
+        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+          btn.textContent = "🔔 推播已開啟";
+        } else {
+          btn.textContent = "🔔 開啟推播";
+        }
+      }
+
+      on("enablePushBtn", "click", function () {
+        if (!currentRole) return;
+        if (typeof window.enableAndroidPush === "function") {
+          window.enableAndroidPush(currentRole).then(function () {
+            syncPushButtonUI();
+          });
+        } else {
+          showMiniAlert("推播模組尚未載入完成，請稍後再試");
+        }
+      });
+
       /* ===== 長按手勢輔助 ===== */
       function attachLongPress(el, enabled, ignoreSelector, onLongPress, stopProp) {
         if (!enabled || !el) return;
@@ -1878,6 +1909,7 @@
           panel.classList.add("hidden");
           guestPanel.classList.remove("hidden");
         }
+        syncPushButtonUI();
         syncFloatingMsgBoardUI();
         renderAll();
       }
@@ -3337,7 +3369,7 @@
     })();
   </script>
 
-  <!-- Firebase Firestore 即時同步 & PWA Service Worker 註冊 -->
+  <!-- Firebase Firestore 同步、FCM 推播 Token 與 PWA Service Worker 註冊 -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import {
@@ -3346,6 +3378,10 @@
       setDoc,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    import {
+      getMessaging,
+      getToken
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-messaging.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAD5eatOtpDYrTCkUn8hMwBm902Vei3YoQ",
@@ -3357,8 +3393,11 @@
       measurementId: "G-GBWR97W26K"
     };
 
+    const VAPID_KEY = "你的_VAPID_KEY"; // 替換為 Firebase Cloud Messaging 產生的公鑰
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const messaging = getMessaging(app);
     const cardDocRef = doc(db, "stampCards", "main");
 
     let isSavingLocal = false;
@@ -3387,6 +3426,38 @@
       }
     });
 
+    window.enableAndroidPush = async function (role) {
+      try {
+        if (!VAPID_KEY || VAPID_KEY === "BG2sykkmsaGVSlxzB1IN7g3IXm1rCMqGN-53Is71nV2HmUxyZFlDPyOdzal_4bZ26_mUMTSXn6eVwYxClDbKeLs") {
+          alert("請先在程式碼中填入 Firebase 的 VAPID Key！");
+          return;
+        }
+        const permission = await Notification.requestPermission();
+        if (permission !== "granted") {
+          alert("請允許通知權限，才能收到鎖屏推播喔！");
+          return;
+        }
+
+        const registration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+        const token = await getToken(messaging, {
+          vapidKey: VAPID_KEY,
+          serviceWorkerRegistration: registration
+        });
+
+        if (token) {
+          await setDoc(doc(db, "pushTokens", role || "gf"), {
+            token: token,
+            role: role || "gf",
+            updatedAt: Date.now()
+          }, { merge: true });
+          alert("✅ 已開啟推播並儲存 Token！");
+        }
+      } catch (err) {
+        console.error("取得 Token 失敗：", err);
+        alert("開啟失敗：" + err.message);
+      }
+    };
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch((err) => {
@@ -3397,3 +3468,4 @@
   </script>
 </body>
 </html>
+```[cite: 3, 5]
