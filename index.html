@@ -3404,7 +3404,7 @@
     let isSavingLocal = false;
 
     window.sendPushToRole = async function (targetRole, title, body) {
-      if (!PUSH_WORKER_URL || PUSH_WORKER_URL.indexOf("你的-worker-名稱") !== -1) return;
+      if (!PUSH_WORKER_URL || PUSH_WORKER_URL.indexOf("https://stamppush.tnttntmdslzyh191123.workers.dev/") !== -1) return;
       try {
         await fetch(PUSH_WORKER_URL, {
           method: "POST",
