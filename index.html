@@ -3468,34 +3468,46 @@
       }
     };
 
-    document.addEventListener("click", (e) => {
-      const target = e.target.closest("button");
-      if (!target) return;
+document.addEventListener("click", (e) => {
+  const target = e.target.closest("button");
+  if (!target) return;
 
-      if (target.id === "confirmAddStampBtn") {
-        const qtyEl = document.getElementById("addStampQtyInput");
-        const count = qtyEl ? qtyEl.value : "1";
-        window.sendPushToRole("gf", "🎀 收到新集章！", `姐姐剛剛幫你加了 ${count} 個章！`);
-      } else if (target.id === "submitRequestStampBtn") {
-        const qtyEl = document.getElementById("requestStampQtyInput");
-        const reasonEl = document.getElementById("requestStampReasonInput");
-        const count = qtyEl ? qtyEl.value : "1";
-        const reason = reasonEl ? reasonEl.value.trim() : "";
-        window.sendPushToRole("bf", "🤲🏻 有新的加章申請", `小朋友申請 ${count} 個章${reason ? "：" + reason : ""}`);
-      } else if (target.id === "confirmApproveRequestBtn") {
-        const qtyEl = document.getElementById("approveQtyInput");
-        const count = qtyEl ? qtyEl.value : "1";
-        window.sendPushToRole("gf", "🎉 加章申請已批准！", `你的加章申請已通過，新增了 ${count} 個章！`);
-      }
-    });
+  const btnText = (target.textContent || "").trim();
 
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch((err) => {
-          console.error("Service Worker 註冊失敗：", err);
-        });
-      });
-    }
+  // 1. 確認加章（推播給 gf）
+  if (
+    target.id === "confirmAddStampBtn" ||
+    btnText.includes("確認加章")
+  ) {
+    const qtyEl = document.getElementById("addStampQtyInput");
+    const count = qtyEl ? qtyEl.value : "1";
+    console.log("觸發加章推播：", count);
+    window.sendPushToRole("gf", "🎀 收到新集章！", `姐姐剛剛幫你加了 ${count} 個章！`);
+  }
+  // 2. 送出申請（推播給 bf）
+  else if (
+    target.id === "submitRequestStampBtn" ||
+    btnText.includes("送出申請")
+  ) {
+    const qtyEl = document.getElementById("requestStampQtyInput");
+    const reasonEl = document.getElementById("requestStampReasonInput");
+    const count = qtyEl ? qtyEl.value : "1";
+    const reason = reasonEl ? reasonEl.value.trim() : "";
+    console.log("觸發申請推播：", count, reason);
+    window.sendPushToRole("bf", "🤲🏻 有新的加章申請", `小朋友申請 ${count} 個章${reason ? "：" + reason : ""}`);
+  }
+  // 3. 批准申請（推播給 gf）
+  else if (
+    target.id === "confirmApproveRequestBtn" ||
+    btnText.includes("確認批准") ||
+    btnText.includes("批准申請")
+  ) {
+    const qtyEl = document.getElementById("approveQtyInput");
+    const count = qtyEl ? qtyEl.value : "1";
+    console.log("觸發批准推播：", count);
+    window.sendPushToRole("gf", "🎉 加章申請已批准！", `你的加章申請已通過，新增了 ${count} 個章！`);
+  }
+});
   </script>
 </body>
 </html>
