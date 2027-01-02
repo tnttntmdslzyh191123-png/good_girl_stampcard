@@ -3369,7 +3369,7 @@
     })();
   </script>
 
-  <!-- Firebase Firestore 同步、FCM 推播 Token 與 PWA Service Worker 註冊 -->
+  <!-- Firebase Firestore 同步、FCM 推播 Token、自動推播與 PWA Service Worker 註冊 -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import {
@@ -3394,6 +3394,7 @@
     };
 
     const VAPID_KEY = "BG2sykkmsaGVSlxzB1IN7g3IXm1rCMqGN-53Is71nV2HmUxyZFlDPyOdzal_4bZ26_mUMTSXn6eVwYxClDbKeLs";
+    const PUSH_WORKER_URL = "https://stamppush.tnttntmdslzyh191123.workers.dev/";
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -3401,6 +3402,19 @@
     const cardDocRef = doc(db, "stampCards", "main");
 
     let isSavingLocal = false;
+
+    window.sendPushToRole = async function (targetRole, title, body) {
+      if (!PUSH_WORKER_URL || PUSH_WORKER_URL.indexOf("你的-worker-名稱") !== -1) return;
+      try {
+        await fetch(PUSH_WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ targetRole, title, body })
+        });
+      } catch (err) {
+        console.error("發送自動推播失敗：", err);
+      }
+    };
 
     window.__cloudSaveState = async function (nextState) {
       isSavingLocal = true;
@@ -3453,6 +3467,27 @@
         alert("開啟失敗：" + err.message);
       }
     };
+
+    document.addEventListener("click", (e) => {
+      const target = e.target.closest("button");
+      if (!target) return;
+
+      if (target.id === "confirmAddStampBtn") {
+        const qtyEl = document.getElementById("addStampQtyInput");
+        const count = qtyEl ? qtyEl.value : "1";
+        window.sendPushToRole("gf", "🎀 收到新集章！", `姐姐剛剛幫你加了 ${count} 個章！`);
+      } else if (target.id === "submitRequestStampBtn") {
+        const qtyEl = document.getElementById("requestStampQtyInput");
+        const reasonEl = document.getElementById("requestStampReasonInput");
+        const count = qtyEl ? qtyEl.value : "1";
+        const reason = reasonEl ? reasonEl.value.trim() : "";
+        window.sendPushToRole("bf", "🤲🏻 有新的加章申請", `小朋友申請 ${count} 個章${reason ? "：" + reason : ""}`);
+      } else if (target.id === "confirmApproveRequestBtn") {
+        const qtyEl = document.getElementById("approveQtyInput");
+        const count = qtyEl ? qtyEl.value : "1";
+        window.sendPushToRole("gf", "🎉 加章申請已批准！", `你的加章申請已通過，新增了 ${count} 個章！`);
+      }
+    });
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
