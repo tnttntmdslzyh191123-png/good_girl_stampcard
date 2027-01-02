@@ -3393,7 +3393,7 @@
       measurementId: "G-GBWR97W26K"
     };
 
-    const VAPID_KEY = "BG2sykkmsaGVSlxzB1IN7g3IXm1rCMqGN-53Is71nV2HmUxyZFlDPyOdzal_4bZ26_mUMTSXn6eVwYxClDbKeLs"; // 替換為 Firebase Cloud Messaging 產生的公鑰
+    const VAPID_KEY = "BG2sykkmsaGVSlxzB1IN7g3IXm1rCMqGN-53Is71nV2HmUxyZFlDPyOdzal_4bZ26_mUMTSXn6eVwYxClDbKeLs";
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -3428,10 +3428,6 @@
 
     window.enableAndroidPush = async function (role) {
       try {
-        if (!VAPID_KEY || VAPID_KEY === "BG2sykkmsaGVSlxzB1IN7g3IXm1rCMqGN-53Is71nV2HmUxyZFlDPyOdzal_4bZ26_mUMTSXn6eVwYxClDbKeLs") {
-          alert("請先在程式碼中填入 Firebase 的 VAPID Key！");
-          return;
-        }
         const permission = await Notification.requestPermission();
         if (permission !== "granted") {
           alert("請允許通知權限，才能收到鎖屏推播喔！");
