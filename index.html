@@ -3370,144 +3370,145 @@
   </script>
 
   <!-- Firebase Firestore 同步、FCM 推播 Token、自動推播與 PWA Service Worker 註冊 -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-    import {
-      getMessaging,
-      getToken
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-messaging.js";
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  import {
+    getFirestore,
+    doc,
+    setDoc,
+    getDoc,
+    onSnapshot
+  } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+  import {
+    getMessaging,
+    getToken
+  } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-messaging.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAD5eatOtpDYrTCkUn8hMwBm902Vei3YoQ",
-      authDomain: "goodgirlstampcard.firebaseapp.com",
-      projectId: "goodgirlstampcard",
-      storageBucket: "goodgirlstampcard.firebasestorage.app",
-      messagingSenderId: "86706757934",
-      appId: "1:86706757934:web:d2d6c1758d1e012e33dabf",
-      measurementId: "G-GBWR97W26K"
-    };
+  const firebaseConfig = {
+    apiKey: "AIzaSyAD5eatOtpDYrTCkUn8hMwBm902Vei3YoQ",
+    authDomain: "goodgirlstampcard.firebaseapp.com",
+    projectId: "goodgirlstampcard",
+    storageBucket: "goodgirlstampcard.firebasestorage.app",
+    messagingSenderId: "86706757934",
+    appId: "1:86706757934:web:d2d6c1758d1e01e33dabf"
+  };
 
-    const VAPID_KEY = "BG2sykkmsaGVSlxzB1IN7g3IXm1rCMqGN-53Is71nV2HmUxyZFlDPyOdzal_4bZ26_mUMTSXn6eVwYxClDbKeLs";
-    const PUSH_WORKER_URL = "https://stamppush.tnttntmdslzyh191123.workers.dev/";
+  const VAPID_KEY = "BG2sykkmsaGVSlxzB1IN7g3IXm1rCMqGN-53Is71nV2HmUxyZFlDPyOdzal_4bZ26_mUMTSXn6eVwYxClDbKeLs";
+  const PUSH_WORKER_URL = "https://stamppush.tnttntmdslzyh191123.workers.dev/";
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const messaging = getMessaging(app);
-    const cardDocRef = doc(db, "stampCards", "main");
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const messaging = getMessaging(app);
 
-    let isSavingLocal = false;
-
-    window.sendPushToRole = async function (targetRole, title, body) {
-      if (!PUSH_WORKER_URL || PUSH_WORKER_URL.indexOf("https://stamppush.tnttntmdslzyh191123.workers.dev/") !== -1) return;
+  // 註冊 PWA Service Worker 與 Firebase Messaging Service Worker
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", async () => {
       try {
-        await fetch(PUSH_WORKER_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ targetRole, title, body })
-        });
+        await navigator.serviceWorker.register("./sw.js");
       } catch (err) {
-        console.error("發送自動推播失敗：", err);
-      }
-    };
-
-    window.__cloudSaveState = async function (nextState) {
-      isSavingLocal = true;
-      try {
-        await setDoc(cardDocRef, {
-          state: nextState,
-          updatedAt: Date.now()
-        }, { merge: true });
-      } catch (err) {
-        console.error("Firestore 寫入失敗：", err);
-      } finally {
-        setTimeout(() => { isSavingLocal = false; }, 300);
-      }
-    };
-
-    onSnapshot(cardDocRef, (snap) => {
-      if (isSavingLocal) return;
-      if (snap.exists()) {
-        const data = snap.data();
-        if (data && data.state && typeof window.__applyCloudState === "function") {
-          window.__applyCloudState(data.state);
-        }
+        console.error("sw.js 註冊失敗：", err);
       }
     });
+  }
 
-    window.enableAndroidPush = async function (role) {
-      try {
-        const permission = await Notification.requestPermission();
-        if (permission !== "granted") {
-          alert("請允許通知權限，才能收到鎖屏推播喔！");
-          return;
-        }
+  // 開啟推播並將目前裝置的 FCM Token 存入 Firestore pushTokens/{role}
+  window.enableAndroidPush = async function (role) {
+    if (!role) {
+      alert("請先選擇或登入角色（gf 或 bf）再開啟推播");
+      return;
+    }
+    if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+      alert("目前瀏覽器不支援推播通知");
+      return;
+    }
 
-        const registration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
-        const token = await getToken(messaging, {
-          vapidKey: VAPID_KEY,
-          serviceWorkerRegistration: registration
-        });
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") {
+      alert("請允許通知權限，才能接收推播");
+      return;
+    }
 
-        if (token) {
-          await setDoc(doc(db, "pushTokens", role || "gf"), {
-            token: token,
-            role: role || "gf",
-            updatedAt: Date.now()
-          }, { merge: true });
-          alert("✅ 已開啟推播並儲存 Token！");
-        }
-      } catch (err) {
-        console.error("取得 Token 失敗：", err);
-        alert("開啟失敗：" + err.message);
+    const swReg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+    const token = await getToken(messaging, {
+      vapidKey: VAPID_KEY,
+      serviceWorkerRegistration: swReg
+    });
+
+    if (!token) {
+      alert("無法取得推播 Token，請確認通知權限與網路狀態");
+      return;
+    }
+
+    await setDoc(
+      doc(db, "pushTokens", role),
+      {
+        token,
+        role,
+        updatedAt: new Date().toISOString()
+      },
+      { merge: true }
+    );
+
+    alert("已開啟推播並儲存 Token！");
+  };
+
+  // 透過 Cloudflare Worker 發送推播給指定角色
+  window.sendPushToRole = async function (targetRole, title, body) {
+    if (!targetRole) return;
+    try {
+      const res = await fetch(PUSH_WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetRole, title, body })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        console.error("推播 Worker 回傳錯誤：", res.status, data);
       }
-    };
+      return data;
+    } catch (err) {
+      console.error("呼叫推播 Worker 失敗：", err);
+    }
+  };
 
-document.addEventListener("click", (e) => {
-  const target = e.target.closest("button");
-  if (!target) return;
+  // 監聽點擊事件：加章、送出申請、批准申請時自動推播給對方
+  document.addEventListener("click", (e) => {
+    const target = e.target.closest("button");
+    if (!target) return;
 
-  const btnText = (target.textContent || "").trim();
+    const btnText = (target.textContent || "").trim();
 
-  // 1. 確認加章（推播給 gf）
-  if (
-    target.id === "confirmAddStampBtn" ||
-    btnText.includes("確認加章")
-  ) {
-    const qtyEl = document.getElementById("addStampQtyInput");
-    const count = qtyEl ? qtyEl.value : "1";
-    console.log("觸發加章推播：", count);
-    window.sendPushToRole("gf", "🎀 收到新集章！", `姐姐剛剛幫你加了 ${count} 個章！`);
-  }
-  // 2. 送出申請（推播給 bf）
-  else if (
-    target.id === "submitRequestStampBtn" ||
-    btnText.includes("送出申請")
-  ) {
-    const qtyEl = document.getElementById("requestStampQtyInput");
-    const reasonEl = document.getElementById("requestStampReasonInput");
-    const count = qtyEl ? qtyEl.value : "1";
-    const reason = reasonEl ? reasonEl.value.trim() : "";
-    console.log("觸發申請推播：", count, reason);
-    window.sendPushToRole("bf", "🤲🏻 有新的加章申請", `小朋友申請 ${count} 個章${reason ? "：" + reason : ""}`);
-  }
-  // 3. 批准申請（推播給 gf）
-  else if (
-    target.id === "confirmApproveRequestBtn" ||
-    btnText.includes("確認批准") ||
-    btnText.includes("批准申請")
-  ) {
-    const qtyEl = document.getElementById("approveQtyInput");
-    const count = qtyEl ? qtyEl.value : "1";
-    console.log("觸發批准推播：", count);
-    window.sendPushToRole("gf", "🎉 加章申請已批准！", `你的加章申請已通過，新增了 ${count} 個章！`);
-  }
-});
-  </script>
+    // 1. 確認加章（推播給 gf）
+    if (
+      target.id === "confirmAddStampBtn" ||
+      btnText.includes("確認加章")
+    ) {
+      const qtyEl = document.getElementById("addStampQtyInput");
+      const count = qtyEl ? qtyEl.value : "1";
+      window.sendPushToRole("gf", "🎀 收到新集章！", `剛剛幫你加了 ${count} 個章！`);
+    }
+    // 2. 送出申請（推播給 bf）
+    else if (
+      target.id === "submitRequestStampBtn" ||
+      btnText.includes("送出申請")
+    ) {
+      const qtyEl = document.getElementById("requestStampQtyInput");
+      const reasonEl = document.getElementById("requestStampReasonInput");
+      const count = qtyEl ? qtyEl.value : "1";
+      const reason = reasonEl ? reasonEl.value.trim() : "";
+      window.sendPushToRole("bf", "🤲🏻 有新的加章申請", `申請 ${count} 個章${reason ? "：" + reason : ""}`);
+    }
+    // 3. 批准申請（推播給 gf）
+    else if (
+      target.id === "confirmApproveRequestBtn" ||
+      btnText.includes("確認批准") ||
+      btnText.includes("批准申請")
+    ) {
+      const qtyEl = document.getElementById("approveQtyInput");
+      const count = qtyEl ? qtyEl.value : "1";
+      window.sendPushToRole("gf", "🎉 加章申請已批准！", `你的加章申請已通過，新增了 ${count} 個章！`);
+    }
+  });
+</script>
 </body>
 </html>
